@@ -46,7 +46,6 @@
 	<string name="discover_no_catalogs">Пока нечего смотреть. Фильмы и сериалы появятся здесь, когда будут доступны.</string>
 
 	<string name="search_hint">Поиск фильмов и сериалов</string>
-	<string name="search_recent">Недавние запросы</string>
 	<string name="search_searching">Поиск…</string>
 	<string name="search_no_results">Ничего не найдено.</string>
 	<string name="search_no_sources">Поиск сейчас недоступен.</string>
@@ -184,7 +183,6 @@
 	<string name="magnet_source">Magnet-ссылка</string>
 
 	<string name="channel_downloads">Загрузки</string>
-	<string name="channel_updates">Обновления</string>
 	<string name="download_preparing">Подготовка загрузки…</string>
 	<string name="download_running">Загрузка</string>
 	<string name="download_started">Загрузка началась</string>
@@ -248,7 +246,6 @@
 	<string name="settings_language_system">Как в системе</string>
 	<string name="settings_clear_history">Очистить историю просмотра</string>
 	<string name="settings_clear_history_confirm">Очистить историю просмотра и отметки о просмотре?</string>
-	<string name="settings_clear_searches">Очистить недавние запросы</string>
 	<string name="settings_cleared">Очищено</string>
 	<string name="settings_check_updates">Проверить обновления</string>
 	<string name="settings_check_on_start">Проверять при запуске приложения</string>
@@ -265,16 +262,11 @@
 	<string name="update_install">Скачать и установить</string>
 	<string name="update_later">Позже</string>
 	<string name="update_downloading">Загрузка обновления…</string>
-	<string name="update_permission_title">Разрешите обновления</string>
-	<string name="update_permission_message">Чтобы устанавливать обновления, разрешите этому приложению устанавливать приложения в настройках системы.</string>
-	<string name="update_open_settings">Открыть настройки</string>
 	<string name="update_failed_title">Обновление не установлено</string>
 	<string name="update_failed_download">Не удалось скачать. Повторите попытку позже.</string>
 	<string name="update_failed_too_large">Файл обновления больше допустимого размера.</string>
 	<string name="update_failed_checksum">Скачанный файл не совпал с контрольной суммой и был удалён.</string>
-	<string name="update_install_failed">Установщику не удалось установить обновление.</string>
 	<string name="update_ready_title">Обновление готово к установке</string>
-	<string name="update_ready_text">Нажмите, чтобы завершить установку.</string>
 
 	<string-array name="subtitle_colors">
 		<item>Белый</item>
@@ -308,15 +300,6 @@
 	<string name="update_no_apk">К релизу %1$s не прикреплён APK. Прикрепите .apk из папки dist к релизу на GitHub.</string>
 	<string name="update_no_checksum">К релизу %1$s не прикреплён файл .apk.sha256, поэтому загрузку нельзя проверить. Прикрепите оба файла из папки dist к релизу на GitHub.</string>
 	<string name="update_rate_limited">Сейчас GitHub ограничивает проверки из этой сети. Попробуйте через час.</string>
-	<string name="update_debug_build">Это отладочная сборка. Обновления устанавливают обычную версию, которую Android считает отдельным приложением. Установите APK с GitHub один раз — дальше оно будет обновляться само.</string>
-	<string name="update_failed_wrong_package">Загруженный файл — другое приложение, поэтому он удалён.</string>
-	<string name="update_failed_wrong_signer">Обновление подписано другим ключом, чем это приложение, поэтому Android не установит его поверх. Собирайте релизы тем же ключом (BUILD.sh хранит его в ~/.keys/niixfliix). Чтобы перейти на новый ключ без переустановки, используйте BUILD.sh --use-shared-key.</string>
-	<string name="update_failed_version_code">Код версии обновления не больше, чем у этого приложения, поэтому Android его не установит. Увеличивайте versionCode в gradle.properties при сборке релиза.</string>
-	<string name="update_install_cancelled">Обновление отменено.</string>
-	<string name="update_install_conflict">Android отклонил обновление: оно подписано другим ключом или не новее установленного приложения.</string>
-	<string name="update_install_storage">Недостаточно места для установки обновления.</string>
-	<string name="update_install_blocked">Обновление заблокировано системой или политикой устройства.</string>
-	<string name="update_install_incompatible">Обновление несовместимо с этим устройством.</string>
 
 	<string name="nav_live">Прямой эфир</string>
 	<string name="live_row_nothing">Сейчас нечего смотреть.</string>
@@ -328,11 +311,11 @@
 	<string name="settings_downloads_not_writable">В эту папку нельзя сохранять файлы. Выберите другую.</string>
 	<string name="settings_downloads_no_picker">На этом устройстве нельзя выбрать папку.</string>
 	<string name="details_download_episodes">Скачать серии</string>
-	<string name="download_episodes_message">Для каждой серии берётся поток, который выбрало бы автовоспроизведение, из тех, что можно скачать: прямые ссылки, например от debrid-сервиса (торренты можно только смотреть). Файлы называются так: «%1$s».</string>
+	<string name="download_episodes_message">Для каждой серии берётся поток, который выбрало бы автовоспроизведение: прямая ссылка, например от debrid-сервиса, если она есть, иначе торрент. Файлы называются так: «%1$s».</string>
 	<string name="download_episodes_season">%1$s (%2$s)</string>
 	<string name="download_episodes_all">Весь сериал (%1$s)</string>
 	<string name="download_episodes_none_out">Ни одна из этих серий ещё не вышла.</string>
-	<string name="download_episodes_nothing">Не удалось скачать ни одной серии: ни у одной нет прямой ссылки. Для загрузки она нужна, например от debrid-сервиса; торренты можно только смотреть.</string>
+	<string name="download_episodes_nothing">Не удалось скачать ни одной серии: ни для одной не нашлось потока.</string>
 	<plurals name="episode_count">
 		<item quantity="one">%d серия</item>
 		<item quantity="few">%d серии</item>
@@ -378,10 +361,11 @@
 	<string name="download_allow_storage">Разрешите доступ к хранилищу и попробуйте снова.</string>
 	<string name="download_looking">Ищем поток для загрузки…</string>
 	<string name="download_already_there">Это уже есть в загрузках.</string>
-	<string name="download_title_nothing">Не удалось скачать: ни у одного потока нет прямой ссылки. Для загрузки она нужна, например от debrid-сервиса; торренты можно только смотреть.</string>
+	<string name="download_title_nothing">Не удалось скачать: поток не найден.</string>
 	<string name="details_mark_season_watched">Отметить сезон как просмотренный</string>
 	<string name="details_mark_season_unwatched">Отметить сезон как непросмотренный</string>
 	<string name="details_series_marked_watched">Весь сериал отмечен как просмотренный</string>
 	<string name="details_series_marked_unwatched">Весь сериал отмечен как непросмотренный</string>
 	<string name="details_related">Связанные фильмы</string>
+	<string name="update_open_github">Скачать с GitHub</string>
 </resources>

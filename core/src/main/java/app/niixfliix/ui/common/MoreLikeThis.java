@@ -60,7 +60,11 @@ public final class MoreLikeThis {
 	private static final ConcurrentHashMap<String, CompletableFuture<List<SimilarTitle>>> RUNNING =
 			new ConcurrentHashMap<>();
 	private static final Set<String> WARMED = ConcurrentHashMap.newKeySet();
-	private static final int MAX_WARMED = 200;
+	/**
+	 * Few, as each look-up is heavy for Wikidata, which allows each user about a minute of query time a
+	 * minute: more would leave none for the title that's actually opened.
+	 */
+	private static final int MAX_WARMED = 4;
 	private static final int FETCHER_THREADS = 3;
 	private static final ExecutorService FETCHERS = Executors.newFixedThreadPool(FETCHER_THREADS, r -> {
 		Thread t = new Thread(r, "more-like-this");

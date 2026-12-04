@@ -151,10 +151,6 @@ public final class SettingsFragment extends Fragment {
 			graph.history.clear();
 			toast(R.string.settings_cleared);
 		}));
-		row(R.string.settings_clear_searches, null, v -> {
-			graph.searchHistory.clear();
-			toast(R.string.settings_cleared);
-		});
 
 		header(R.string.settings_about);
 		String source = "https://github.com/" + BuildConfig.GITHUB_REPO;

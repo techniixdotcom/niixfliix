@@ -31,13 +31,14 @@ and OpenSubtitles come installed.
   works without one
 - **Phones, tablets and TVs** with Android 8.0 or newer, and **Linux** as a native GTK 4 app in a
   Flatpak (x86_64)
-- **Signed updates** from GitHub on both, only installed when they're signed with the app's own key
+- **Update checks** on GitHub: Android opens the new release's page to download it by hand; Linux
+  installs it, only when it's signed with the app's own key
 - **9 languages:** English, Spanish, French, Russian, Turkish, Japanese, Korean and Chinese
   (simplified and traditional)
 
 Requires Android 8.0 or newer, or 64-bit Linux with Flatpak. Download the APK or the `.flatpak`
-from [Releases](https://github.com/techniixdotcom/niixfliix/releases); the apps check for updates
-themselves after that.
+from [Releases](https://github.com/techniixdotcom/niixfliix/releases); the apps tell you when there's
+a newer one after that.
 
 How it works, how to build it, and the full documentation:
 [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md).

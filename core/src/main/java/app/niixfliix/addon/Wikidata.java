@@ -1,6 +1,7 @@
 package app.niixfliix.addon;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import androidx.annotation.WorkerThread;
 
@@ -57,7 +58,36 @@ final class Wikidata {
 		}
 	}
 
+	/**
+	 * Wikidata's query service allows each user about a minute of query time a minute. Past that it answers
+	 * "429 Too Many Requests" with how long to wait, and asking again before then only lengthens the wait,
+	 * so until then nothing is asked (what's kept on disk is still used).
+	 */
+	private static final long DEFAULT_WAIT_MS = 60_000;
+	private static final long MAX_WAIT_MS = 10 * 60_000;
+	private static volatile long busyUntil;
+
 	private Wikidata() {
+	}
+
+	/** Whether Wikidata asked to wait and that time isn't over yet. */
+	static boolean isBusy() {
+		return System.currentTimeMillis() < busyUntil;
+	}
+
+	@VisibleForTesting
+	static long waitMs(@Nullable String retryAfter) {
+		if (retryAfter != null) {
+			try {
+				long seconds = Long.parseLong(retryAfter.trim());
+				if (seconds > 0) {
+					return Math.min(MAX_WAIT_MS, seconds * 1000);
+				}
+			} catch (NumberFormatException e) {
+				// An HTTP date: the default wait is near enough
+			}
+		}
+		return DEFAULT_WAIT_MS;
 	}
 
 	@WorkerThread
@@ -229,6 +259,9 @@ final class Wikidata {
 
 	@NonNull
 	private static String run(@NonNull OkHttpClient http, @NonNull String query, long timeoutMs) throws IOException {
+		if (isBusy()) {
+			throw new IOException("Wikidata asked to wait");
+		}
 		HttpUrl url = HttpUrl.get(SPARQL).newBuilder()
 				.addQueryParameter("format", "json")
 				.addQueryParameter("query", query)
@@ -241,6 +274,9 @@ final class Wikidata {
 		call.timeout().timeout(timeoutMs, TimeUnit.MILLISECONDS);
 		try (Response response = call.execute()) {
 			ResponseBody body = response.body();
+			if (response.code() == 429) {
+				busyUntil = System.currentTimeMillis() + waitMs(response.header("Retry-After"));
+			}
 			if (!response.isSuccessful() || body == null) {
 				throw new IOException("Wikidata HTTP " + response.code());
 			}

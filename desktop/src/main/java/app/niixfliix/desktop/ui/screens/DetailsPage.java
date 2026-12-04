@@ -43,7 +43,7 @@ import app.niixfliix.desktop.ui.MainWindow;
 import app.niixfliix.desktop.ui.Page;
 import app.niixfliix.desktop.ui.PosterCard;
 import app.niixfliix.desktop.ui.PosterMenu;
-import app.niixfliix.desktop.ui.PosterRow;
+import app.niixfliix.desktop.ui.PosterFlow;
 import app.niixfliix.desktop.ui.QuickDownload;
 import app.niixfliix.desktop.ui.StreamsDialog;
 import app.niixfliix.desktop.ui.Toast;
@@ -105,7 +105,7 @@ public final class DetailsPage implements Page {
 	private final Box aboutSection = Box.column(10);
 	private final Box trailerAndAbout = Box.row(48);
 	private final Box relatedSection = Box.column(6);
-	private final PosterRow related = new PosterRow(new PosterCard.Listener() {
+	private final PosterFlow related = new PosterFlow(new PosterCard.Listener() {
 		@Override
 		public void onPosterClick(@NonNull PosterItem item) {
 			MainWindow.get().openDetails(item);
@@ -118,10 +118,10 @@ public final class DetailsPage implements Page {
 	});
 	private final Set<String> relatedIds = new HashSet<>();
 	private final Box similarSection = Box.column(6);
-	/** Placeholder posters, shown while the titles are looked up, so the row is seen to be coming. */
-	private final Box similarComing = Box.row(12);
-	private static final int SIMILAR_PLACEHOLDERS = 8;
-	private final PosterRow similar = new PosterRow(new PosterCard.Listener() {
+	/** Placeholder posters, shown while the titles are looked up, so the grid is seen to be coming. */
+	private final Flow similarComing = Flow.create(12);
+	private static final int SIMILAR_PLACEHOLDERS = 6;
+	private final PosterFlow similar = new PosterFlow(new PosterCard.Listener() {
 		@Override
 		public void onPosterClick(@NonNull PosterItem item) {
 			MainWindow.get().openDetails(item);
@@ -199,7 +199,8 @@ public final class DetailsPage implements Page {
 		for (int i = 0; i < SIMILAR_PLACEHOLDERS; i++) {
 			similarComing.add(Box.column(0).size(PosterCard.WIDTH, PosterCard.HEIGHT).addClass("skeleton"));
 		}
-		similarComing.margins(6, 0, PosterRow.HEIGHT - PosterCard.HEIGHT - 6, 18);
+		similarComing.addClass("poster-flow");
+		similarComing.margins(6, 0, 6, 6);
 		similar.widget().visible(false);
 		similarSection.add(similarTitle, similarComing, similar.widget());
 		similarSection.visible(false);
@@ -256,8 +257,6 @@ public final class DetailsPage implements Page {
 		details.valign(Widget.ALIGN_START);
 		Layers content = Layers.overlay(Box.column(0, hero)).overMeasured(details);
 		Scroller scroll = Scroller.vertical(content);
-		similar.wheelScrollsRow(scroll);
-		related.wheelScrollsRow(scroll);
 
 		Button back = Button.icon(Icons.name("back"), I18n.t("action_back"));
 		back.addClass("osd", "circular", "details-back");
@@ -280,16 +279,17 @@ public final class DetailsPage implements Page {
 	private void load() {
 		// The Wikidata part of "More like this" is slow, so it starts now, next to the title's details,
 		// and the row shows as coming straight away (not for live channels: they have no row)
+		// The related films first: their Wikidata query is light and quick, the "More like this" one heavy
+		loadRelated();
 		MoreLikeThis.lookUp(graph.addonClient, type, id, graph.translations.language());
 		if (!Catalog.isLiveType(type)) {
 			similarSection.visible(true);
 		}
-		loadRelated();
 		graph.io.execute(() -> {
 			Meta found = MetaFinder.find(graph.addons, graph.addonClient, type, id);
 			List<String> genresForSimilar = found != null ? new ArrayList<>(found.allGenres()) : null;
 			long releasedForSimilar = found != null ? ReleaseOrder.of(found) : 0;
-			graph.io.execute(() -> loadSimilar(genresForSimilar, releasedForSimilar));
+			graph.slowIo.execute(() -> loadSimilar(genresForSimilar, releasedForSimilar));
 			Meta result = found != null ? graph.translations.translate(found) : null;
 			graph.main.post(() -> {
 				loading.visible(false);
@@ -463,7 +463,7 @@ public final class DetailsPage implements Page {
 			return;
 		}
 		String language = graph.translations.language();
-		graph.io.execute(() -> {
+		graph.slowIo.execute(() -> {
 			List<PosterItem> found = RelatedTitles.find(graph.addonClient, type, id, language);
 			graph.main.post(() -> showRelated(found));
 		});

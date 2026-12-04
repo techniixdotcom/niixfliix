@@ -330,27 +330,30 @@ public final class StreamsDialog implements StreamSearch.Listener {
 	}
 
 	private void onStreamMenu(Widget owner, StreamInfo s, double x, double y) {
-		if (s.kind != StreamInfo.Kind.DIRECT || s.stream.url == null) {
+		boolean link = s.kind == StreamInfo.Kind.DIRECT && s.stream.url != null;
+		if (!link && !s.isDownloadable()) {
 			return;
 		}
 		stopAutoplay();
-		String url = s.stream.url;
-		Menu menu = new Menu().item(I18n.t("streams_copy_link"), () -> {
-			owner.copyText(url);
-			Toast.show(I18n.t("streams_copied"));
-		});
-		if (!s.isUncachedDebrid()) {
+		Menu menu = new Menu();
+		if (link) {
+			String url = s.stream.url;
+			menu.item(I18n.t("streams_copy_link"), () -> {
+				owner.copyText(url);
+				Toast.show(I18n.t("streams_copied"));
+			});
+		}
+		if (s.isDownloadable()) {
 			menu.item(I18n.t("streams_download"), () -> startDownload(s));
 		}
 		menu.showAt(owner, x, y);
 	}
 
 	private void startDownload(StreamInfo s) {
-		if (s.stream.url == null) {
+		if (!s.isDownloadable()) {
 			return;
 		}
-		boolean ok = graph.downloads().enqueue(s.stream.url, s.stream.requestHeaders(), fullTitle,
-				SeriesDownload.fileNameFor(meta, videoId, s, fullTitle));
+		boolean ok = graph.downloads().enqueue(s, fullTitle, SeriesDownload.fileNameFor(meta, videoId, s, fullTitle));
 		Toast.show(I18n.t(ok ? "download_started" : "download_could_not_start"));
 	}
 }

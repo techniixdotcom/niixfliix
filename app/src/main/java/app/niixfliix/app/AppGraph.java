@@ -100,7 +100,7 @@ public final class AppGraph extends Core {
 	@NonNull
 	public synchronized UpdateManager updates() {
 		if (updateManager == null) {
-			updateManager = new UpdateManager(context, http, io, main);
+			updateManager = new UpdateManager(http, io, main);
 		}
 		return updateManager;
 	}
@@ -108,17 +108,18 @@ public final class AppGraph extends Core {
 	@NonNull
 	public synchronized Downloads downloads() {
 		if (downloads == null) {
-			downloads = new Downloads(new MmkvStore("downloads"), secrets, gson, main, new Downloads.Platform() {
-				@Override
-				public void start() {
-					ContextCompat.startForegroundService(context, new Intent(context, DownloadService.class));
-				}
+			downloads = withTorrents(new Downloads(new MmkvStore("downloads"), secrets, gson, main,
+					new Downloads.Platform() {
+						@Override
+						public void start() {
+							ContextCompat.startForegroundService(context, new Intent(context, DownloadService.class));
+						}
 
-				@Override
-				public void deleteFile(@NonNull DownloadItem item) {
-					deleteDownload(item);
-				}
-			});
+						@Override
+						public void deleteFile(@NonNull DownloadItem item) {
+							deleteDownload(item);
+						}
+					}));
 		}
 		return downloads;
 	}

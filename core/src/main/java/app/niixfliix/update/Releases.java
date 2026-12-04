@@ -48,9 +48,12 @@ public final class Releases {
 		/** The signing-key handovers ({@link Signatures}), when the release has them. */
 		@Nullable final String handoverUrl;
 		public final long size;
+		/** The release's page on GitHub, where it can be downloaded by hand; null when GitHub gave none. */
+		@Nullable public final String pageUrl;
 
 		Release(@NonNull String version, @NonNull String notes, @NonNull String fileName, @NonNull String fileUrl,
-				@NonNull String checksumUrl, @Nullable String signatureUrl, @Nullable String handoverUrl, long size) {
+				@NonNull String checksumUrl, @Nullable String signatureUrl, @Nullable String handoverUrl, long size,
+				@Nullable String pageUrl) {
 			this.version = version;
 			this.notes = notes;
 			this.fileName = fileName;
@@ -59,6 +62,7 @@ public final class Releases {
 			this.signatureUrl = signatureUrl;
 			this.handoverUrl = handoverUrl;
 			this.size = size;
+			this.pageUrl = pageUrl;
 		}
 	}
 
@@ -314,7 +318,21 @@ public final class Releases {
 		String notes = string(best, "body");
 		return new CheckResult(Status.UPDATE, new Release(bestVersion, notes != null ? notes : "", bestFile.name,
 				bestFile.url, bestChecksum.url, bestSignature != null ? bestSignature.url : null,
-				bestHandover != null ? bestHandover.url : null, bestFile.size), bestVersion);
+				bestHandover != null ? bestHandover.url : null, bestFile.size, pageUrl(best)), bestVersion);
+	}
+
+	/**
+	 * The release's page on github.com, as GitHub gives it ({@code html_url}); null when it has none or it
+	 * isn't a github.com release page.
+	 */
+	@Nullable
+	private static String pageUrl(@NonNull JsonObject release) {
+		String own = string(release, "html_url");
+		if (own == null || !own.startsWith("https://github.com/") || !own.contains("/releases/")
+				|| own.contains("..") || own.chars().anyMatch(c -> c <= ' ')) {
+			return null;
+		}
+		return own;
 	}
 
 	private static final class Asset {

@@ -167,14 +167,28 @@ public final class SeriesDownload {
 		return stream.downloadFileName(title);
 	}
 
+	/**
+	 * The stream auto-play would pick among those that can be downloaded. Direct links (debrid) come
+	 * first, as they download at full speed in one go; otherwise a torrent.
+	 */
 	@VisibleForTesting
 	@Nullable
 	static StreamInfo pick(@NonNull List<StreamInfo> all, @NonNull Quality preferred) {
-		List<StreamInfo> savable = new ArrayList<>();
+		List<StreamInfo> direct = new ArrayList<>();
+		List<StreamInfo> torrents = new ArrayList<>();
 		for (StreamInfo s : all) {
 			if (s.isDownloadable()) {
-				savable.add(s);
+				(s.kind == StreamInfo.Kind.TORRENT ? torrents : direct).add(s);
 			}
+		}
+		StreamInfo pick = pickFrom(direct, preferred);
+		return pick != null ? pick : pickFrom(torrents, preferred);
+	}
+
+	@Nullable
+	private static StreamInfo pickFrom(List<StreamInfo> savable, Quality preferred) {
+		if (savable.isEmpty()) {
+			return null;
 		}
 		List<StreamInfo> best = StreamRanker.bestPerQuality(StreamRanker.sort(savable), false);
 		return StreamRanker.pick(best, preferred, null, false);
@@ -225,7 +239,7 @@ public final class SeriesDownload {
 	}
 
 	private void queue(Video episode, @Nullable StreamInfo pick) {
-		if (pick == null || pick.stream.url == null) {
+		if (pick == null) {
 			notDownloadable++;
 			return;
 		}
@@ -235,7 +249,7 @@ public final class SeriesDownload {
 			alreadyThere++;
 			return;
 		}
-		if (downloads.enqueue(pick.stream.url, pick.stream.requestHeaders(), titleOf.apply(episode), name)) {
+		if (downloads.enqueue(pick, titleOf.apply(episode), name)) {
 			added++;
 		} else {
 			notDownloadable++;

@@ -21,7 +21,7 @@ import app.niixfliix.util.Logs;
 public final class App extends Application {
 
 	public static final String CHANNEL_DOWNLOADS = "downloads";
-	public static final String CHANNEL_UPDATES = "updates";
+	private static final String CHANNEL_UPDATES = "updates";
 
 	@Override
 	public void onCreate() {
@@ -54,7 +54,7 @@ public final class App extends Application {
 		NotificationManager nm = getSystemService(NotificationManager.class);
 		nm.createNotificationChannel(new NotificationChannel(CHANNEL_DOWNLOADS,
 				getString(R.string.channel_downloads), NotificationManager.IMPORTANCE_LOW));
-		nm.createNotificationChannel(new NotificationChannel(CHANNEL_UPDATES,
-				getString(R.string.channel_updates), NotificationManager.IMPORTANCE_DEFAULT));
+		// The app no longer installs updates itself, so it has nothing more to say about them
+		nm.deleteNotificationChannel(CHANNEL_UPDATES);
 	}
 }

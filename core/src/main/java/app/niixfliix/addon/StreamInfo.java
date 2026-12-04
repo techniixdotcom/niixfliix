@@ -44,7 +44,11 @@ public final class StreamInfo {
 		return Boolean.FALSE.equals(cached);
 	}
 
+	/** Whether it can be downloaded to keep: a direct link (not a debrid one still to be cached), or a torrent. */
 	public boolean isDownloadable() {
+		if (kind == Kind.TORRENT) {
+			return stream.infoHash != null;
+		}
 		return kind == Kind.DIRECT && stream.url != null && !isUncachedDebrid();
 	}
 

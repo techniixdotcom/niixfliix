@@ -14,7 +14,6 @@ public final class Constant {
 	public static final long UPDATE_INFO_MAX_BYTES = 1L << 20;
 
 	public static final int SEARCH_DEBOUNCE_MS = 350;
-	public static final int RECENT_SEARCHES = 20;
 	public static final int HISTORY_LIMIT = 500;
 
 	public static final float WATCHED_FRACTION = 0.9f;

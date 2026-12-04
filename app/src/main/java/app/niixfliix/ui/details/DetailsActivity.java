@@ -13,6 +13,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -22,6 +23,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.TooltipCompat;
 import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -58,7 +60,7 @@ import app.niixfliix.ui.Images;
 import app.niixfliix.ui.Links;
 import app.niixfliix.ui.MainActivity;
 import app.niixfliix.ui.WindowPadding;
-import app.niixfliix.ui.common.HorizontalSwipe;
+import app.niixfliix.ui.common.Grids;
 import app.niixfliix.ui.common.MoreLikeThis;
 import app.niixfliix.ui.common.PosterAdapter;
 import app.niixfliix.ui.common.PosterItem;
@@ -213,8 +215,8 @@ public final class DetailsActivity extends BaseActivity implements StreamsSheet.
 		findViewById(R.id.trailer_card).setOnClickListener(v -> openTrailer());
 		capTrailerWidth();
 		similarList = findViewById(R.id.similar);
-		similarList.setLayoutManager(new LinearLayoutManager(this, RecyclerView.HORIZONTAL, false));
-		similar = new PosterAdapter(false, new PosterAdapter.Listener() {
+		similarList.setLayoutManager(new GridLayoutManager(this, Grids.posterSpan(this)));
+		similar = new PosterAdapter(true, new PosterAdapter.Listener() {
 			@Override
 			public void onPosterClick(@NonNull PosterItem item) {
 				DetailsActivity.start(DetailsActivity.this, item);
@@ -227,11 +229,9 @@ public final class DetailsActivity extends BaseActivity implements StreamsSheet.
 			}
 		});
 		similarList.setAdapter(similar);
-		HorizontalSwipe.attach(similarList);
-		Images.pauseWhileFlinging(similarList);
 		RecyclerView relatedList = findViewById(R.id.related);
-		relatedList.setLayoutManager(new LinearLayoutManager(this, RecyclerView.HORIZONTAL, false));
-		related = new PosterAdapter(false, new PosterAdapter.Listener() {
+		relatedList.setLayoutManager(new GridLayoutManager(this, Grids.posterSpan(this)));
+		related = new PosterAdapter(true, new PosterAdapter.Listener() {
 			@Override
 			public void onPosterClick(@NonNull PosterItem item) {
 				DetailsActivity.start(DetailsActivity.this, item);
@@ -244,8 +244,6 @@ public final class DetailsActivity extends BaseActivity implements StreamsSheet.
 			}
 		});
 		relatedList.setAdapter(related);
-		HorizontalSwipe.attach(relatedList);
-		Images.pauseWhileFlinging(relatedList);
 		findViewById(R.id.download_episodes).setOnClickListener(v -> downloadEpisodes());
 		seasonInput.setOnItemClickListener((parent, view, position, rowId) -> {
 			List<Integer> seasons = seasonNumbers();
@@ -303,14 +301,15 @@ public final class DetailsActivity extends BaseActivity implements StreamsSheet.
 	private void load() {
 		// The Wikidata part of "More like this" is slow, so it starts now, next to the title's details,
 		// and the row shows as coming straight away
+		// The related films first: their Wikidata query is light and quick, the "More like this" one heavy
+		loadRelated();
 		MoreLikeThis.lookUp(graph.addonClient, type, id, graph.translations.language());
 		showSimilarComing();
-		loadRelated();
 		graph.io.execute(() -> {
 			Meta found = MetaFinder.find(graph.addons, graph.addonClient, type, id);
 			List<String> genresForSimilar = found != null ? new ArrayList<>(found.allGenres()) : null;
 			long releasedForSimilar = found != null ? ReleaseOrder.of(found) : 0;
-			graph.io.execute(() -> loadSimilar(genresForSimilar, releasedForSimilar));
+			graph.slowIo.execute(() -> loadSimilar(genresForSimilar, releasedForSimilar));
 			Meta result = found != null ? graph.translations.translate(found) : null;
 			graph.main.post(() -> {
 				if (isDestroyed()) {
@@ -448,8 +447,6 @@ public final class DetailsActivity extends BaseActivity implements StreamsSheet.
 		});
 	}
 
-	private static final int SIMILAR_PLACEHOLDERS = 6;
-
 	/** The row with placeholder posters, until its titles are in. Not for live channels (no row there). */
 	private void showSimilarComing() {
 		if (type == null || Catalog.isLiveType(type)) {
@@ -457,8 +454,11 @@ public final class DetailsActivity extends BaseActivity implements StreamsSheet.
 		}
 		ViewGroup placeholders = (ViewGroup) similarPlaceholders;
 		if (placeholders.getChildCount() == 0) {
-			for (int i = 0; i < SIMILAR_PLACEHOLDERS; i++) {
-				getLayoutInflater().inflate(R.layout.item_poster_skeleton, placeholders, true);
+			// One line of the grid the titles will fill
+			for (int i = 0; i < Grids.posterSpan(this); i++) {
+				View skeleton = getLayoutInflater().inflate(R.layout.item_poster_skeleton, placeholders, false);
+				placeholders.addView(skeleton, new LinearLayout.LayoutParams(0,
+						ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 			}
 		}
 		similarPlaceholders.setVisibility(View.VISIBLE);
@@ -512,7 +512,7 @@ public final class DetailsActivity extends BaseActivity implements StreamsSheet.
 			return;
 		}
 		String language = graph.translations.language();
-		graph.io.execute(() -> {
+		graph.slowIo.execute(() -> {
 			List<PosterItem> found = RelatedTitles.find(graph.addonClient, type, id, language);
 			graph.main.post(() -> showRelated(found));
 		});

@@ -71,12 +71,12 @@ A title's page has, below the play button and description:
   On Linux the trailer and About sit side by side.
 - **About**: director, writers, release date, country and awards (whatever the
   source gives), and a link to the title on IMDb.
-- **Related movies** (films only): the rest of the film's series (Jurassic
+- **Related movies** (films only), in a grid: the rest of the film's series (Jurassic
   Park, The Lost World, Jurassic World …), the films it follows or is followed
   by, and its other versions (remakes, other adaptations of the same book),
   oldest first, from Wikidata. Titles in this row are left out of More like
   this.
-- **More like this**: titles really related to this one, from Wikidata (the
+- **More like this**, in a grid: titles really related to this one, from Wikidata (the
   open database behind Wikipedia; free, no account or key). It looks at the
   same franchise or series, what it's based on, detailed genres (like
   "psychological thriller" or "heist film" rather than just Thriller; each one
@@ -89,9 +89,10 @@ A title's page has, below the play button and description:
   answer, they fill the row up without extra waiting.
 
 Search is at the top of Discover, under its title. Type and the results
-take the place of the browsing below, a row per type; tap the empty field to
-see your recent searches. Back (Esc on Linux) goes back
-to browsing.
+take the place of the browsing below: tabs for Movies and Series (and any
+other type found) over a grid of posters. The tab with the title you typed
+is picked by itself until you pick one. Empty the field, or press Back (Esc
+on Linux), and Discover is back.
 
 Discover has no catalog picker: pick Movies or Series, then a genre (or All
 genres) from the row of chips. The genres of all your sources are put
@@ -99,8 +100,12 @@ together (years are left out), and each genre is browsed from the first
 catalog that has it; All genres is the first catalog that needs no genre,
 usually Popular.
 
-Titles are sorted by release date, newest first: Home's rows, Discover,
-Search and the Library (a series there by its latest episode out). Episodes
+Search puts the title that's exactly what you typed first (case, accents,
+punctuation and a leading "The" don't count), then titles that start with it,
+then titles with every word, newest first within each.
+
+Titles are sorted by release date, newest first: Home's rows, Discover
+and the Library (a series there by its latest episode out). Episodes
 stay in season and episode order, and Continue watching and History by when
 you watched.
 
@@ -151,11 +156,17 @@ app.
   ribbon across the top right corner, in Library and in Discover, until you
   watch it. Episode lists are checked in the background every
   few hours. History has the same filter.
-- Downloads: right-click (long-press on a phone) a stream with a direct link,
-  such as from a debrid service, to download it; torrents can only be played.
+- Downloads: right-click (long-press on a phone) any stream to download it,
+  a direct link (such as from a debrid service) or a torrent. A torrent
+  downloads through the built-in engine, next to whatever plays: its file
+  comes in in full (not in order, so as fast as the peers allow), is kept
+  while paused, and is copied to the downloads folder once it's all there,
+  so there must be room for it twice for a moment. Like playing a torrent,
+  this shows your IP address to other peers.
   A series' page has "Download episodes" next to the season: the season on
   show or the whole series, every episode that's out, each with the stream
-  auto-play would pick among those that can be downloaded. Episodes are named
+  auto-play would pick: a direct link when there is one, otherwise a
+  torrent. Episodes are named
   like `Series name.s1e2.mkv`; ones already downloaded or queued are skipped.
   They go to Downloads/niixfliix unless you pick another folder in Settings >
   Storage and history > Downloads folder.
@@ -290,7 +301,8 @@ the controls are hidden.
 The same app for the desktop, built from the same code: add-ons, catalogs,
 search, streams with auto-play, the built-in torrent engine and debrid, the
 Stremio account, library, history, queue, downloads, "Up next", translations
-and the in-app updater all work the same way. What only makes sense on a phone
+and the update check all work the same way (the Linux app also installs the
+update itself). What only makes sense on a phone
 (rotation, picture in picture, the lock, gestures, a separate quality for
 mobile data) isn't there. It's a Flatpak, so it runs on any distribution and
 keeps to its own sandbox.
@@ -342,9 +354,12 @@ keeps to its own sandbox.
   Posters (up to 256 MB) and the add-ons' catalogs (up to 16 MB) are kept on
   disk between runs, so the next start shows Home at once while fresh copies
   come in behind, and a catalog still shows while its add-on is down.
-- Scrolling is GTK's own: smooth with a touchpad (with kinetic scrolling),
-  and the mouse wheel over a row of posters scrolls the page, Shift+wheel
-  scrolls the row.
+- Scrolling is GTK's own: smooth with a touchpad (with kinetic scrolling).
+  Search, More like this and Related movies are grids that scroll up and
+  down with the page. The mouse wheel over one of Home's rows scrolls the
+  row sideways, a card per notch, and the page again once the row is at its
+  end; a touchpad scrolls the page with an up/down swipe and the row with a
+  sideways one.
 
 ### Installing on Linux
 
@@ -476,9 +491,10 @@ shared key, for good. The app's own key signs, once, its approval of the shared
 key (`lineage.bin`, Android's key rotation), and every APK built after that
 carries it: phones with Android 9 or newer take it as a normal update and from
 then on only accept the shared key; Android 8 keeps checking the original key,
-which is still signed in for it. The in-app updater accepts such a switch from
-1.17.1 on, so publish 1.17.1 (or newer) with the old key first and switch after
-that; the script checks GitHub and warns otherwise. The shared key is made the
+which is still signed in for it. Since the Android app no longer installs
+updates itself, Android checks this when the new APK is installed by hand; the
+script still checks GitHub and warns when no 1.17.1 (or newer) with the old key
+is out yet. The shared key is made the
 first time any of your apps switches; keep both keys and `lineage.bin` for good.
 
 The Linux app only installs updates signed with the Linux key it was built to
@@ -520,7 +536,7 @@ its own settings.
 
 Source code and releases: https://github.com/techniixdotcom/niixfliix
 
-The in-app updater reads the releases of the repository set in
+The update check reads the releases of the repository set in
 `gradle.properties` (`githubRepo`); the repository has to be public. It takes
 the release with the highest version (from the tag, e.g. `v1.1.3`, or the file's
 name), pre-releases included, drafts not. The Android app looks for the `.apk`
@@ -544,13 +560,16 @@ To publish an update:
    Publishing needs the GitHub CLI (`gh`); it is installed and logged in the
    first time.
 
-An update is only installed when the checksum matches, the package name is the
-same, the version code is higher and the signing certificate is the same as
-the installed app's (or the installed app's key approved it, see
-[Signing keys](#signing-keys)). If something is off, Settings > Check for updates says
-exactly what (missing file, wrong repository, different key, version code not
-raised). Debug builds (`./BUILD.sh --android --debug`) are a separate app and can't
-update themselves: install the release APK once.
+The Android app doesn't download or install updates itself, so it needs no
+permission to install apps (which made Google Play Protect warn about it). When
+there's a newer release, it shows the release notes and "Download from GitHub"
+opens the release's page, where the APK is downloaded and installed by hand.
+Android installs it over the app when the version code is higher and it's
+signed with the same key (or the installed app's key approved it, see
+[Signing keys](#signing-keys)). If the check goes wrong, Settings > Check for
+updates says what (missing file, wrong repository). Debug builds
+(`./BUILD.sh --android --debug`) are a separate app: install the release APK
+once.
 
 On Linux the update is downloaded to the downloads folder (`~/Downloads/niixfliix`
 unless you picked another one), checked against

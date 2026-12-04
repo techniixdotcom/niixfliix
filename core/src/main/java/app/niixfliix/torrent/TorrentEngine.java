@@ -3,6 +3,7 @@ package app.niixfliix.torrent;
 import androidx.annotation.MainThread;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.WorkerThread;
 
 import org.libtorrent4j.AlertListener;
 import org.libtorrent4j.FileStorage;
@@ -34,7 +35,10 @@ import java.nio.file.StandardCopyOption;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
@@ -123,7 +127,40 @@ public final class TorrentEngine {
 	private final ExecutorService worker = Executors.newSingleThreadExecutor();
 	private final Object pieceLock = new Object();
 
-	private SessionManager session;
+	private volatile SessionManager session;
+	/** Torrents being downloaded to keep ({@link #downloadFile}), by info hash: where, and which file. */
+	private final Map<String, Download> downloads = new ConcurrentHashMap<>();
+
+	private static final class Download {
+		final File dir;
+		volatile int fileIndex = -1;
+
+		Download(File dir) {
+			this.dir = dir;
+		}
+	}
+
+	/** Progress of {@link #downloadFile}: bytes of the file done, and its size (-1 while unknown). */
+	public interface FileProgress {
+		/** Returns false to stop: the torrent is let go, what it has kept on disk for later. */
+		boolean update(long done, long total);
+	}
+
+	/** {@link #downloadFile} couldn't: the reason, for telling the user. */
+	public static final class DownloadFailed extends IOException {
+		@NonNull public final Error error;
+		public final long fileSize;
+
+		DownloadFailed(@NonNull Error error, long fileSize) {
+			super(error.name());
+			this.error = error;
+			this.fileSize = fileSize;
+		}
+	}
+
+	private static final long DOWNLOAD_POLL_MS = 1000;
+	/** How long to wait for a torrent's file list before giving up on it: nobody has it then. */
+	private static final long METADATA_TIMEOUT_MS = 5 * 60_000;
 	@Nullable private volatile Playback current;
 	@Nullable private volatile Playback prefetch;
 	/** A second stream started next to {@link #current}: whichever has its start in first plays. */
@@ -418,7 +455,7 @@ public final class TorrentEngine {
 				if (isLowOnSpace()) {
 					trimCache(0);
 				}
-				File dir = new File(cacheRoot, p.infoHash);
+				File dir = dirOf(p.infoHash);
 				if (!dir.isDirectory() && !dir.mkdirs()) {
 					throw new IOException("Cannot create " + dir);
 				}
@@ -429,6 +466,181 @@ public final class TorrentEngine {
 				fail(p, Error.FAILED, 0);
 			}
 		});
+	}
+
+	/**
+	 * Downloads one file of a torrent to keep, in full, into {@code dir}, and returns it once it's all
+	 * there; or null when {@code progress} said to stop (what's done stays in {@code dir}, so calling this
+	 * again goes on from there). Blocks: call it off the main thread. It runs next to playing, in the same
+	 * session; when what's played is this same torrent, both use it.
+	 */
+	@WorkerThread
+	@Nullable
+	public File downloadFile(@NonNull Magnet magnet, @Nullable Integer fileIdx, @NonNull File dir,
+			@NonNull FileProgress progress) throws IOException {
+		String hash = key(magnet.infoHash);
+		if (!dir.isDirectory() && !dir.mkdirs()) {
+			throw new IOException("Cannot create " + dir);
+		}
+		Download download = new Download(dir);
+		if (downloads.putIfAbsent(hash, download) != null) {
+			throw new IOException("Already being downloaded");
+		}
+		TorrentHandle handle = null;
+		try {
+			// A torrent already in the session (being played) keeps its own folder: wait until it's let go
+			while (isActive(hash)) {
+				if (!progress.update(0, -1)) {
+					return null;
+				}
+				sleep(DOWNLOAD_POLL_MS);
+			}
+			onWorker(() -> {
+				ensureSession();
+				if (session.isPaused()) {
+					session.resume();
+				}
+				session.download(magnet.withPublicTrackers().toUri(), dir, new torrent_flags_t());
+			});
+			long since = System.currentTimeMillis();
+			long size = -1;
+			File file = null;
+			while (true) {
+				SessionManager s = session;
+				if (s == null) {
+					throw new IOException("The torrent session stopped");
+				}
+				if (handle == null || !handle.isValid()) {
+					handle = s.find(Sha1Hash.parseHex(hash));
+				}
+				if (file == null && handle != null && handle.isValid()) {
+					TorrentInfo info = handle.torrentFile();
+					if (info != null) {
+						FileStorage files = info.files();
+						int index = pickFile(files, fileIdx);
+						if (index < 0) {
+							throw new DownloadFailed(Error.NO_VIDEO_FILE, 0);
+						}
+						size = files.fileSize(index);
+						file = new File(files.filePath(index, dir.getAbsolutePath()));
+						long have = file.isFile() ? file.length() : 0;
+						if (!hasRoomFor(dir, size - Math.min(size, have))) {
+							throw new DownloadFailed(Error.NO_SPACE, size);
+						}
+						download.fileIndex = index;
+						if (!isActive(hash)) {
+							Priority[] priorities = Priority.array(Priority.IGNORE, files.numFiles());
+							priorities[index] = Priority.DEFAULT;
+							handle.prioritizeFiles(priorities);
+							handle.unsetFlags(TorrentFlags.SEQUENTIAL_DOWNLOAD);
+						} else {
+							refocusPlayback(hash);
+						}
+						handle.resume();
+					}
+				}
+				long done = 0;
+				if (file != null) {
+					long[] perFile = handle.fileProgress();
+					int index = download.fileIndex;
+					done = index < perFile.length ? Math.min(size, perFile[index]) : 0;
+					if (done >= size) {
+						return file;
+					}
+				} else if (System.currentTimeMillis() - since > METADATA_TIMEOUT_MS) {
+					throw new DownloadFailed(Error.FAILED, 0);
+				}
+				if (!progress.update(done, size)) {
+					return null;
+				}
+				sleep(DOWNLOAD_POLL_MS);
+			}
+		} catch (RuntimeException e) {
+			throw new IOException("Torrent download failed", e);
+		} finally {
+			downloads.remove(hash, download);
+			TorrentHandle let = handle;
+			if (let != null) {
+				run(() -> {
+					SessionManager s = session;
+					if (s != null && let.isValid() && !isActive(hash)) {
+						s.remove(let);
+					}
+					if (idle() && s != null) {
+						saveState();
+						s.pause();
+					}
+				});
+			}
+		}
+	}
+
+	/** Where a torrent's data goes: its download's folder while it's downloaded to keep, else the cache. */
+	private File dirOf(String infoHash) {
+		Download kept = downloads.get(key(infoHash));
+		return kept != null ? kept.dir : new File(cacheRoot, infoHash);
+	}
+
+	@NonNull
+	private static String key(@NonNull String infoHash) {
+		return infoHash.toLowerCase(Locale.ROOT);
+	}
+
+	/** After playing let go of a torrent that's also downloaded to keep: back to all of its file, at once. */
+	private void refocusDownload(String infoHash) {
+		Download kept = downloads.get(key(infoHash));
+		SessionManager s = session;
+		if (kept == null || kept.fileIndex < 0 || s == null) {
+			return;
+		}
+		TorrentHandle h = s.find(Sha1Hash.parseHex(key(infoHash)));
+		if (h == null || !h.isValid() || h.torrentFile() == null) {
+			return;
+		}
+		Priority[] priorities = Priority.array(Priority.IGNORE, h.torrentFile().files().numFiles());
+		if (kept.fileIndex < priorities.length) {
+			priorities[kept.fileIndex] = Priority.DEFAULT;
+		}
+		h.prioritizeFiles(priorities);
+		h.clearPieceDeadlines();
+		h.unsetFlags(TorrentFlags.SEQUENTIAL_DOWNLOAD);
+	}
+
+	/** A torrent being played is also to be downloaded: its file is wanted next to the one played. */
+	private void refocusPlayback(String hash) {
+		run(() -> {
+			for (Playback p : new Playback[] {current, prefetch, rival}) {
+				if (p != null && !p.stopped && p.fileIndex >= 0 && p.handle != null
+						&& key(p.infoHash).equals(hash)) {
+					synchronized (p) {
+						focus(p);
+					}
+					return;
+				}
+			}
+		});
+	}
+
+	private void onWorker(Runnable task) throws IOException {
+		try {
+			worker.submit(task).get();
+		} catch (ExecutionException e) {
+			throw new IOException("Torrent session failed", e.getCause());
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+			throw new IOException("Interrupted", e);
+		} catch (RejectedExecutionException e) {
+			throw new IOException("The torrent session stopped", e);
+		}
+	}
+
+	private static void sleep(long ms) throws IOException {
+		try {
+			Thread.sleep(ms);
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+			throw new IOException("Interrupted", e);
+		}
 	}
 
 	@MainThread
@@ -553,6 +765,11 @@ public final class TorrentEngine {
 				if (other.fileIndex >= 0) {
 					focus(other);
 				}
+				return;
+			}
+			if (downloads.containsKey(key(p.infoHash))) {
+				// Being downloaded to keep too: the download goes on with it
+				refocusDownload(p.infoHash);
 				return;
 			}
 			if (session != null && p.handle != null && p.handle.isValid()) {
@@ -771,7 +988,7 @@ public final class TorrentEngine {
 			return;
 		}
 		long size = files.fileSize(index);
-		File dir = new File(cacheRoot, p.infoHash);
+		File dir = dirOf(p.infoHash);
 		if (!hasRoomFor(dir, size)) {
 			trimCache(0);
 		}
@@ -821,6 +1038,10 @@ public final class TorrentEngine {
 		Playback other = sharing(p);
 		if (other != null && other.fileIndex >= 0) {
 			priorities[other.fileIndex] = Priority.DEFAULT;
+		}
+		Download kept = downloads.get(key(p.infoHash));
+		if (kept != null && kept.fileIndex >= 0 && kept.fileIndex < priorities.length) {
+			priorities[kept.fileIndex] = Priority.DEFAULT;
 		}
 		p.handle.prioritizeFiles(priorities);
 	}
@@ -1012,7 +1233,7 @@ public final class TorrentEngine {
 	}
 
 	private boolean idle() {
-		return current == null && prefetch == null && rival == null;
+		return current == null && prefetch == null && rival == null && downloads.isEmpty();
 	}
 
 	private static long sizeOf(File f) {

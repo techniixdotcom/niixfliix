@@ -43,7 +43,6 @@
 	<string name="discover_no_catalogs">还没有可浏览的内容。电影和剧集可用时会显示在这里。</string>
 
 	<string name="search_hint">搜索电影和剧集</string>
-	<string name="search_recent">最近搜索</string>
 	<string name="search_searching">正在搜索…</string>
 	<string name="search_no_results">无结果。</string>
 	<string name="search_no_sources">目前无法使用搜索。</string>
@@ -175,7 +174,6 @@
 	<string name="magnet_source">磁力</string>
 
 	<string name="channel_downloads">下载</string>
-	<string name="channel_updates">更新</string>
 	<string name="download_preparing">正在准备下载…</string>
 	<string name="download_running">正在下载</string>
 	<string name="download_started">已开始下载</string>
@@ -239,7 +237,6 @@
 	<string name="settings_language_system">跟随系统</string>
 	<string name="settings_clear_history">清除观看历史</string>
 	<string name="settings_clear_history_confirm">要清除观看历史和已看标记吗？</string>
-	<string name="settings_clear_searches">清除最近搜索</string>
 	<string name="settings_cleared">已清除</string>
 	<string name="settings_check_updates">检查更新</string>
 	<string name="settings_check_on_start">启动应用时检查</string>
@@ -256,16 +253,11 @@
 	<string name="update_install">下载并安装</string>
 	<string name="update_later">以后再说</string>
 	<string name="update_downloading">正在下载更新…</string>
-	<string name="update_permission_title">允许更新</string>
-	<string name="update_permission_message">要安装更新，请在系统设置中允许本应用安装应用。</string>
-	<string name="update_open_settings">打开设置</string>
 	<string name="update_failed_title">未安装更新</string>
 	<string name="update_failed_download">下载失败。请稍后重试。</string>
 	<string name="update_failed_too_large">更新文件超出了允许的大小。</string>
 	<string name="update_failed_checksum">下载的文件与校验和不符，已被丢弃。</string>
-	<string name="update_install_failed">安装程序无法安装此更新。</string>
 	<string name="update_ready_title">更新已可安装</string>
-	<string name="update_ready_text">点按以完成安装。</string>
 
 	<string-array name="subtitle_colors">
 		<item>白色</item>
@@ -299,15 +291,6 @@
 	<string name="update_no_apk">版本 %1$s 没有附带 APK。请把 dist 文件夹中的 .apk 附加到 GitHub 发布中。</string>
 	<string name="update_no_checksum">版本 %1$s 没有附带 .apk.sha256 文件，因此无法校验下载。请把 dist 文件夹中的两个文件都附加到 GitHub 发布中。</string>
 	<string name="update_rate_limited">GitHub 目前限制了来自此网络的检查。请一小时后再试。</string>
-	<string name="update_debug_build">这是调试版本。更新会安装正式版本，Android 会把它当作另一个应用。请从 GitHub 安装一次 APK，之后它就能自行更新。</string>
-	<string name="update_failed_wrong_package">下载的是另一个应用，已将其丢弃。</string>
-	<string name="update_failed_wrong_signer">该更新使用的签名密钥与此应用不同，因此 Android 不会覆盖安装。请使用同一个密钥构建发布版本（BUILD.sh 将其保存在 ~/.keys/niixfliix 中）。如需在不重新安装的情况下更换密钥，请使用 BUILD.sh --use-shared-key。</string>
-	<string name="update_failed_version_code">该更新的版本号不高于此应用，因此 Android 不会安装。构建发布版本时请提高 gradle.properties 中的 versionCode。</string>
-	<string name="update_install_cancelled">已取消更新。</string>
-	<string name="update_install_conflict">Android 拒绝了更新：它使用了不同的签名密钥，或并不比已安装的应用更新。</string>
-	<string name="update_install_storage">没有足够的存储空间来安装更新。</string>
-	<string name="update_install_blocked">更新被系统或设备策略阻止。</string>
-	<string name="update_install_incompatible">此更新与本设备不兼容。</string>
 
 	<string name="nav_live">直播</string>
 	<string name="live_row_nothing">现在没有可播放的内容。</string>
@@ -319,11 +302,11 @@
 	<string name="settings_downloads_not_writable">无法在该文件夹中保存文件。请选择其他文件夹。</string>
 	<string name="settings_downloads_no_picker">此设备没有文件夹选择器。</string>
 	<string name="details_download_episodes">下载剧集</string>
-	<string name="download_episodes_message">每一集都会在可下载的视频流（直链，例如来自 debrid 服务的链接）中使用自动播放会选择的那个（种子只能播放）。文件名类似“%1$s”。</string>
+	<string name="download_episodes_message">每一集都会使用自动播放会选择的视频流：有直链（例如来自 debrid 服务）就用直链，否则用种子。文件名类似“%1$s”。</string>
 	<string name="download_episodes_season">%1$s（%2$s）</string>
 	<string name="download_episodes_all">整部剧集（%1$s）</string>
 	<string name="download_episodes_none_out">这些剧集都还没有播出。</string>
-	<string name="download_episodes_nothing">没有可下载的剧集：都没有直链。下载需要直链，例如来自 debrid 服务；种子只能播放。</string>
+	<string name="download_episodes_nothing">没有可以下载的剧集：没有找到任何视频流。</string>
 	<plurals name="episode_count">
 		<item quantity="other">%d 集</item>
 	</plurals>
@@ -354,10 +337,11 @@
 	<string name="download_allow_storage">请允许存储权限，然后重试。</string>
 	<string name="download_looking">正在查找可下载的视频流…</string>
 	<string name="download_already_there">已在下载列表中。</string>
-	<string name="download_title_nothing">无法下载：没有带直链的视频流。下载需要直链，例如来自 debrid 服务；种子只能播放。</string>
+	<string name="download_title_nothing">无法下载：没有找到视频流。</string>
 	<string name="details_mark_season_watched">将本季标记为已看</string>
 	<string name="details_mark_season_unwatched">将本季标记为未看</string>
 	<string name="details_series_marked_watched">已将整部剧集标记为已看</string>
 	<string name="details_series_marked_unwatched">已将整部剧集标记为未看</string>
 	<string name="details_related">相关电影</string>
+	<string name="update_open_github">从 GitHub 下载</string>
 </resources>

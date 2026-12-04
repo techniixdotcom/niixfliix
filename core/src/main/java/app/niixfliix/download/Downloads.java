@@ -9,17 +9,22 @@ import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
 import com.google.gson.reflect.TypeToken;
 
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import app.niixfliix.addon.StreamInfo;
 import app.niixfliix.app.Constant;
+import app.niixfliix.app.Core;
 import app.niixfliix.data.KeyValueStore;
 import app.niixfliix.data.SecretStore;
 import app.niixfliix.download.model.DownloadItem;
@@ -45,6 +50,26 @@ public final class Downloads {
 		void deleteFile(@NonNull DownloadItem item);
 	}
 
+	/** Downloads a torrent's file to keep; given by the app, as it needs the torrent engine. */
+	public interface Torrents {
+		/** Progress: bytes done and the size (-1 while unknown); returns false to stop. */
+		interface Progress {
+			boolean update(long done, long total);
+		}
+
+		/**
+		 * Blocks until the file is all there and returns it, or returns null when {@code progress} said
+		 * to stop; what's done is kept for the next try, until {@link #discard}.
+		 */
+		@WorkerThread
+		@Nullable
+		File fetch(@NonNull String id, @NonNull String magnet, @Nullable Integer fileIdx, @NonNull Progress progress)
+				throws IOException;
+
+		/** Deletes what was kept for download {@code id}, now or once it's no longer being fetched. */
+		void discard(@NonNull String id);
+	}
+
 	public interface Target {
 		@NonNull
 		OutputStream open(@NonNull DownloadItem item, boolean append) throws IOException;
@@ -66,6 +91,7 @@ public final class Downloads {
 	private final Platform platform;
 	private final List<DownloadItem> items = new ArrayList<>();
 	private final List<Listener> listeners = new CopyOnWriteArrayList<>();
+	@Nullable private volatile Torrents torrents;
 
 	public Downloads(@NonNull KeyValueStore store, @NonNull SecretStore secrets, @NonNull Gson gson,
 			@NonNull MainQueue main, @NonNull Platform platform) {
@@ -95,6 +121,26 @@ public final class Downloads {
 		}
 	}
 
+	public void setTorrents(@NonNull Torrents torrents) {
+		this.torrents = torrents;
+	}
+
+	/** Downloads a stream: its link, or for a torrent the file through the torrent engine. */
+	public boolean enqueue(@NonNull StreamInfo stream, @NonNull String title, @NonNull String fileName) {
+		if (stream.kind == StreamInfo.Kind.TORRENT && stream.stream.infoHash != null) {
+			return enqueueTorrent(Core.magnetFor(stream).toUri(), stream.stream.fileIdx, title, fileName);
+		}
+		return stream.stream.url != null && enqueue(stream.stream.url, stream.stream.requestHeaders(), title, fileName);
+	}
+
+	public boolean enqueueTorrent(@NonNull String magnet, @Nullable Integer fileIdx, @NonNull String title,
+			@NonNull String fileName) {
+		DownloadSource source = new DownloadSource();
+		source.magnet = magnet;
+		source.fileIdx = fileIdx;
+		return add(source, title, fileName);
+	}
+
 	public void addListener(@NonNull Listener listener) {
 		listeners.add(listener);
 	}
@@ -110,13 +156,17 @@ public final class Downloads {
 
 	public boolean enqueue(@NonNull String url, @NonNull Map<String, String> headers, @NonNull String title,
 			@NonNull String fileName) {
+		DownloadSource source = new DownloadSource();
+		source.url = url;
+		source.headers = headers;
+		return add(source, title, fileName);
+	}
+
+	private boolean add(@NonNull DownloadSource source, @NonNull String title, @NonNull String fileName) {
 		DownloadItem item = new DownloadItem();
 		item.id = UUID.randomUUID().toString();
 		item.title = title;
 		item.fileName = FileNames.sanitize(fileName, Constant.FILE_NAME_MAX_BYTES);
-		DownloadSource source = new DownloadSource();
-		source.url = url;
-		source.headers = headers;
 		if (!secrets.put(SOURCE_PREFIX + item.id, gson.toJson(source))) {
 			return false;
 		}
@@ -154,6 +204,10 @@ public final class Downloads {
 			return;
 		}
 		secrets.put(SOURCE_PREFIX + id, null);
+		Torrents t = torrents;
+		if (t != null) {
+			t.discard(id);
+		}
 		if (removed.contentUri != null) {
 			platform.deleteFile(removed);
 		}
@@ -242,6 +296,10 @@ public final class Downloads {
 
 	private void download(OkHttpClient http, DownloadItem item, Target target) {
 		DownloadSource source = source(item.id);
+		if (source != null && source.magnet != null) {
+			downloadTorrent(item, source.magnet, source.fileIdx, target);
+			return;
+		}
 		if (source == null || source.url == null) {
 			finish(item, DownloadItem.State.FAILED);
 			return;
@@ -280,6 +338,96 @@ public final class Downloads {
 			Logs.w(TAG, "Download failed", e);
 			finish(item, DownloadItem.State.FAILED);
 		}
+	}
+
+	private void downloadTorrent(DownloadItem item, String magnet, @Nullable Integer fileIdx, Target target) {
+		Torrents t = torrents;
+		if (t == null) {
+			finish(item, DownloadItem.State.FAILED);
+			return;
+		}
+		long[] lastUpdate = {0};
+		try {
+			File file = t.fetch(item.id, magnet, fileIdx, (done, total) -> {
+				item.bytesDone = Math.max(0, done);
+				item.bytesTotal = total;
+				long now = System.currentTimeMillis();
+				if (now - lastUpdate[0] >= PROGRESS_INTERVAL_MS) {
+					lastUpdate[0] = now;
+					changed();
+					target.progress(item);
+				}
+				return isStillRunning(item);
+			});
+			if (file == null) {
+				return;
+			}
+			// The torrent's own name tells the real kind of file: keep its extension
+			String renamed = withExtension(item.fileName, file.getName());
+			if (!renamed.equals(item.fileName)) {
+				item.fileName = FileNames.sanitize(renamed, Constant.FILE_NAME_MAX_BYTES);
+			}
+			item.bytesTotal = file.length();
+			item.bytesDone = item.bytesTotal;
+			changed();
+			try (OutputStream out = target.open(item, false); InputStream in = new FileInputStream(file)) {
+				if (!copyKept(item, in, out)) {
+					return;
+				}
+			}
+			target.completed(item);
+			t.discard(item.id);
+			finish(item, DownloadItem.State.DONE);
+		} catch (IOException | RuntimeException e) {
+			Logs.w(TAG, "Torrent download failed", e);
+			if (isStillRunning(item)) {
+				finish(item, DownloadItem.State.FAILED);
+			}
+		}
+	}
+
+	private boolean isStillRunning(DownloadItem item) {
+		DownloadItem current = get(item.id);
+		return current != null && current.state == DownloadItem.State.RUNNING;
+	}
+
+	/** Copies a finished torrent file to where downloads go; false when paused or deleted on the way. */
+	private boolean copyKept(DownloadItem item, InputStream in, OutputStream out) throws IOException {
+		byte[] buffer = new byte[256 * 1024];
+		long copied = 0;
+		long lastCheck = 0;
+		int n;
+		while ((n = in.read(buffer)) != -1) {
+			out.write(buffer, 0, n);
+			copied += n;
+			if (copied - lastCheck >= 64L << 20) {
+				lastCheck = copied;
+				if (!isStillRunning(item)) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	/** {@code name} with the extension of {@code real} when that's a video file's and differs. */
+	@NonNull
+	static String withExtension(@NonNull String name, @NonNull String real) {
+		int dot = real.lastIndexOf('.');
+		if (dot <= 0 || real.length() - dot > 6) {
+			return name;
+		}
+		String ext = real.substring(dot).toLowerCase(Locale.ROOT);
+		if (!ext.matches("\\.(mkv|mp4|m4v|webm|avi|mov|ts|wmv)")) {
+			return name;
+		}
+		if (name.toLowerCase(Locale.ROOT).endsWith(ext)) {
+			return name;
+		}
+		int own = name.lastIndexOf('.');
+		boolean hasVideoExt = own > 0 && name.substring(own).toLowerCase(Locale.ROOT)
+				.matches("\\.(mkv|mp4|m4v|webm|avi|mov|ts|wmv)");
+		return (hasVideoExt ? name.substring(0, own) : name) + ext;
 	}
 
 	private boolean copy(DownloadItem item, InputStream in, OutputStream out, Target target) throws IOException {

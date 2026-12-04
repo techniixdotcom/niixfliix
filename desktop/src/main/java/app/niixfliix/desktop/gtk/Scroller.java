@@ -12,6 +12,7 @@ public final class Scroller extends Widget {
 
 	private static final int POLICY_AUTOMATIC = 1;
 	private static final int POLICY_NEVER = 2;
+	private static final int POLICY_EXTERNAL = 3;
 
 	private static final Fn NEW = Fn.of(Lib.GTK, "gtk_scrolled_window_new", PTR);
 	private static final Fn SET_CHILD = Fn.of(Lib.GTK, "gtk_scrolled_window_set_child", null, PTR, PTR);
@@ -43,6 +44,15 @@ public final class Scroller extends Widget {
 	public static Scroller horizontal(@NonNull Widget child) {
 		Scroller s = new Scroller(NEW.p());
 		POLICY.v(s, POLICY_AUTOMATIC, POLICY_NEVER);
+		SET_CHILD.v(s, child);
+		return s;
+	}
+
+	/** Scrolls sideways without showing a scrollbar, for a single line of chips. */
+	@NonNull
+	public static Scroller sidewaysNoBar(@NonNull Widget child) {
+		Scroller s = new Scroller(NEW.p());
+		POLICY.v(s, POLICY_EXTERNAL, POLICY_NEVER);
 		SET_CHILD.v(s, child);
 		return s;
 	}

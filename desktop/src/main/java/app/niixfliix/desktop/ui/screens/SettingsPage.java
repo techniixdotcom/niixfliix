@@ -45,6 +45,7 @@ public final class SettingsPage implements Page {
 
 	private static final int PREFERENCES_WIDTH = 600;
 
+	private static final int CRASH_LOG_HEIGHT = 420;
 	private static final int CRASH_LOG_WIDTH = 760;
 
 	private final DesktopGraph graph = DesktopGraph.get();
@@ -112,11 +113,7 @@ public final class SettingsPage implements Page {
 						I18n.t("settings_clear_history_confirm"), I18n.t("action_clear"), () -> {
 							graph.history.clear();
 							Toast.show(I18n.t("settings_cleared"));
-						})),
-				row(I18n.t("settings_clear_searches"), () -> {
-					graph.searchHistory.clear();
-					Toast.show(I18n.t("settings_cleared"));
-				})));
+						}))));
 
 		String source = "https://github.com/" + AppInfo.GITHUB_REPO;
 		crash = row(I18n.t("settings_crash_log"), this::showCrashLog);
@@ -313,8 +310,9 @@ public final class SettingsPage implements Page {
 					Toast.show(I18n.t("settings_crash_log_none"));
 					return;
 				}
-				Label text = Label.of(log, "monospace", "crash-log").selectable();
-				Scroller scroll = Scroller.horizontal(text);
+				// Long lines wrap, so the log only ever scrolls up and down
+				Label text = Label.wrapping(log, "monospace", "crash-log").selectable();
+				Scroller scroll = Scroller.vertical(text).fitContent(CRASH_LOG_HEIGHT);
 				Button delete = Dialogs.button(I18n.t("action_delete"), false);
 				Button close = Dialogs.button(I18n.t("action_close"), false);
 				Button copy = Dialogs.button(I18n.t("action_copy"), true);

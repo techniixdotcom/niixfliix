@@ -146,22 +146,6 @@ public final class PosterRow {
 		list.rebindAll();
 	}
 
-	public void passWheelTo(@NonNull Scroller page) {
-		Controller wheel = Controller.scroll(Controller.SCROLL_VERTICAL | Controller.SCROLL_HORIZONTAL);
-		wheel.phase(Controller.PHASE_CAPTURE);
-		wheel.onScroll((dx, dy) -> {
-			if ((wheel.modifiers() & Controller.MODIFIER_SHIFT) != 0 || Math.abs(dx) >= Math.abs(dy)) {
-				return false;
-			}
-			Scroller.Adjustment v = page.vadjustment();
-			double step = wheel.scrollUnit() == Controller.SCROLL_UNIT_WHEEL
-					? Math.pow(Math.max(1, v.pageSize()), 2.0 / 3.0) : 1;
-			v.value(v.value() + dy * step);
-			return true;
-		});
-		scroll.addController(wheel);
-	}
-
 	/**
 	 * A mouse wheel turned over the row scrolls the row sideways, a card per notch; once the row is at its
 	 * end that way, the wheel scrolls {@code page} instead, so the page never gets stuck on the row. A

@@ -44,7 +44,6 @@
 	<string name="discover_no_catalogs">Henüz göz atacak bir şey yok. Filmler ve diziler kullanılabilir olduğunda burada görünecek.</string>
 
 	<string name="search_hint">Film ve dizi ara</string>
-	<string name="search_recent">Son aramalar</string>
 	<string name="search_searching">Aranıyor…</string>
 	<string name="search_no_results">Sonuç yok.</string>
 	<string name="search_no_sources">Arama şu anda kullanılamıyor.</string>
@@ -178,7 +177,6 @@
 	<string name="magnet_source">Magnet bağlantısı</string>
 
 	<string name="channel_downloads">İndirmeler</string>
-	<string name="channel_updates">Güncellemeler</string>
 	<string name="download_preparing">İndirme hazırlanıyor…</string>
 	<string name="download_running">İndiriliyor</string>
 	<string name="download_started">İndirme başladı</string>
@@ -242,7 +240,6 @@
 	<string name="settings_language_system">Sistem varsayılanı</string>
 	<string name="settings_clear_history">İzleme geçmişini temizle</string>
 	<string name="settings_clear_history_confirm">İzleme geçmişiniz ve izlendi işaretleriniz temizlensin mi?</string>
-	<string name="settings_clear_searches">Son aramaları temizle</string>
 	<string name="settings_cleared">Temizlendi</string>
 	<string name="settings_check_updates">Güncellemeleri kontrol et</string>
 	<string name="settings_check_on_start">Uygulama açılırken kontrol et</string>
@@ -259,16 +256,11 @@
 	<string name="update_install">İndir ve yükle</string>
 	<string name="update_later">Daha sonra</string>
 	<string name="update_downloading">Güncelleme indiriliyor…</string>
-	<string name="update_permission_title">Güncellemelere izin verin</string>
-	<string name="update_permission_message">Güncellemeleri yüklemek için sistem ayarlarında bu uygulamanın uygulama yüklemesine izin verin.</string>
-	<string name="update_open_settings">Ayarları aç</string>
 	<string name="update_failed_title">Güncelleme yüklenmedi</string>
 	<string name="update_failed_download">İndirme başarısız oldu. Daha sonra tekrar deneyin.</string>
 	<string name="update_failed_too_large">Güncelleme dosyası izin verilenden büyük.</string>
 	<string name="update_failed_checksum">İndirilen dosya sağlama toplamıyla eşleşmediği için silindi.</string>
-	<string name="update_install_failed">Yükleyici güncellemeyi yükleyemedi.</string>
 	<string name="update_ready_title">Güncelleme yüklenmeye hazır</string>
-	<string name="update_ready_text">Kurulumu tamamlamak için dokunun.</string>
 
 	<string-array name="subtitle_colors">
 		<item>Beyaz</item>
@@ -302,15 +294,6 @@
 	<string name="update_no_apk">%1$s sürümüne eklenmiş APK yok. dist klasöründeki .apk dosyasını GitHub sürümüne ekleyin.</string>
 	<string name="update_no_checksum">%1$s sürümüne .apk.sha256 dosyası eklenmemiş, bu yüzden indirme doğrulanamıyor. dist klasöründeki iki dosyayı da GitHub sürümüne ekleyin.</string>
 	<string name="update_rate_limited">GitHub şu anda bu ağdan yapılan kontrolleri sınırlıyor. Bir saat sonra tekrar deneyin.</string>
-	<string name="update_debug_build">Bu bir hata ayıklama sürümü. Güncellemeler normal sürümü yükler ve Android onu ayrı bir uygulama sayar. GitHub\'daki APK\'yı bir kez yükleyin; sonrasında kendini günceller.</string>
-	<string name="update_failed_wrong_package">İndirilen dosya başka bir uygulama olduğu için silindi.</string>
-	<string name="update_failed_wrong_signer">Güncelleme bu uygulamadan farklı bir anahtarla imzalanmış, bu yüzden Android üzerine yüklemez. Sürümleri aynı anahtarla derleyin (BUILD.sh onu ~/.keys/niixfliix içinde saklar). Yeniden yüklemeden yeni anahtara geçmek için BUILD.sh --use-shared-key kullanın.</string>
-	<string name="update_failed_version_code">Güncellemenin sürüm kodu bu uygulamanınkinden büyük değil, bu yüzden Android yüklemez. Sürüm derlerken gradle.properties içindeki versionCode değerini artırın.</string>
-	<string name="update_install_cancelled">Güncelleme iptal edildi.</string>
-	<string name="update_install_conflict">Android güncellemeyi reddetti: farklı bir anahtarla imzalanmış ya da yüklü uygulamadan yeni değil.</string>
-	<string name="update_install_storage">Güncellemeyi yüklemek için yeterli boş alan yok.</string>
-	<string name="update_install_blocked">Güncelleme sistem veya bir cihaz politikası tarafından engellendi.</string>
-	<string name="update_install_incompatible">Güncelleme bu cihazla uyumlu değil.</string>
 
 	<string name="nav_live">Canlı</string>
 	<string name="live_row_nothing">Şu anda oynatılabilen bir şey yok.</string>
@@ -322,11 +305,11 @@
 	<string name="settings_downloads_not_writable">Bu klasöre dosya kaydedilemiyor. Başka bir klasör seçin.</string>
 	<string name="settings_downloads_no_picker">Bu cihazda klasör seçici yok.</string>
 	<string name="details_download_episodes">Bölümleri indir</string>
-	<string name="download_episodes_message">Her bölüm için, indirilebilen akışlar arasından otomatik oynatmanın seçeceği akış kullanılır: debrid hizmeti gibi kaynaklardan gelen doğrudan bağlantılar (torrentler yalnızca oynatılabilir). Dosyalar “%1$s” gibi adlandırılır.</string>
+	<string name="download_episodes_message">Her bölüm için otomatik oynatmanın seçeceği akış kullanılır: varsa debrid hizmeti gibi bir kaynaktan doğrudan bağlantı, yoksa torrent. Dosyalar “%1$s” gibi adlandırılır.</string>
 	<string name="download_episodes_season">%1$s (%2$s)</string>
 	<string name="download_episodes_all">Tüm dizi (%1$s)</string>
 	<string name="download_episodes_none_out">Bu bölümlerin hiçbiri henüz yayınlanmadı.</string>
-	<string name="download_episodes_nothing">Hiçbir bölüm indirilemedi: hiçbirinin doğrudan bağlantısı yok. İndirmek için debrid hizmeti gibi bir kaynaktan doğrudan bağlantı gerekir; torrentler yalnızca oynatılabilir.</string>
+	<string name="download_episodes_nothing">Hiçbir bölüm indirilemedi: hiçbiri için akış bulunamadı.</string>
 	<plurals name="episode_count">
 		<item quantity="one">%d bölüm</item>
 		<item quantity="other">%d bölüm</item>
@@ -362,10 +345,11 @@
 	<string name="download_allow_storage">Depolama erişimine izin verip tekrar deneyin.</string>
 	<string name="download_looking">İndirilecek akış aranıyor…</string>
 	<string name="download_already_there">Bu zaten indirilenlerde.</string>
-	<string name="download_title_nothing">İndirilemedi: hiçbir akışın doğrudan bağlantısı yok. İndirmek için debrid hizmeti gibi bir kaynaktan doğrudan bağlantı gerekir; torrentler yalnızca oynatılabilir.</string>
+	<string name="download_title_nothing">İndirilemedi: akış bulunamadı.</string>
 	<string name="details_mark_season_watched">Sezonu izlendi olarak işaretle</string>
 	<string name="details_mark_season_unwatched">Sezonu izlenmedi olarak işaretle</string>
 	<string name="details_series_marked_watched">Tüm dizi izlendi olarak işaretlendi</string>
 	<string name="details_series_marked_unwatched">Tüm dizi izlenmedi olarak işaretlendi</string>
 	<string name="details_related">İlgili filmler</string>
+	<string name="update_open_github">GitHub’dan indir</string>
 </resources>

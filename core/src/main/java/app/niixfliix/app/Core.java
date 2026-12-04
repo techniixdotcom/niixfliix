@@ -15,6 +15,8 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ThreadFactory;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -36,7 +38,6 @@ import app.niixfliix.data.NewEpisodes;
 import app.niixfliix.data.OldLiveSites;
 import app.niixfliix.data.PlayQueue;
 import app.niixfliix.data.Prefs;
-import app.niixfliix.data.SearchHistory;
 import app.niixfliix.data.SecretStore;
 import app.niixfliix.data.model.HistoryEntry;
 import app.niixfliix.data.model.LibraryItem;
@@ -44,6 +45,8 @@ import app.niixfliix.live.LiveCheck;
 import app.niixfliix.net.Http;
 import app.niixfliix.player.PlayerPreferences;
 import app.niixfliix.torrent.Magnet;
+import app.niixfliix.download.Downloads;
+import app.niixfliix.download.model.DownloadItem;
 import app.niixfliix.torrent.TorrentEngine;
 import app.niixfliix.ui.common.PosterItem;
 import app.niixfliix.util.MainQueue;
@@ -55,6 +58,19 @@ public class Core {
 
 	public final MainQueue main;
 	public final ExecutorService io = Executors.newFixedThreadPool(6);
+	/**
+	 * Asking the add-ons for streams. Debrid add-ons can take many seconds to answer, and every title page,
+	 * the start-up warm-up and series downloads ask several at once, so this has threads of its own and
+	 * never holds up browsing or search.
+	 */
+	public final ExecutorService streamIo = Executors.newFixedThreadPool(8, daemon("streams"));
+	/**
+	 * Search, so what's typed is looked up at once, whatever else is loading. Enough threads that a
+	 * search can start while the answers to the one before (a letter shorter or longer) are still coming.
+	 */
+	public final ExecutorService searchIo = Executors.newFixedThreadPool(8, daemon("search"));
+	/** Look-ups that wait long on others (Wikidata), off {@link #io} so they don't hold it up. */
+	public final ExecutorService slowIo = Executors.newFixedThreadPool(3, daemon("slow-lookups"));
 	public final Gson gson = AddonJson.create();
 	public final OkHttpClient http = Http.create();
 	public final Prefs prefs;
@@ -67,7 +83,6 @@ public class Core {
 	public final Library library;
 	public final PlayQueue queue;
 	public final StremioAccount account;
-	public final SearchHistory searchHistory;
 	public final Translations translations;
 	public final StreamCache streams;
 	public final LiveCheck liveCheck;
@@ -98,10 +113,11 @@ public class Core {
 		queue = new PlayQueue(data, gson);
 		account = new StremioAccount(http, secrets, io, main, addons, library);
 		library.setChanges(account);
-		searchHistory = new SearchHistory(data, gson);
+		// Recent searches are gone (an empty search field shows Discover): what older versions kept goes too
+		data.remove("search_history");
 		translations = new Translations(addonClient, http, data, gson, main, appLocale);
 		liveCheck = new LiveCheck(addons, addonClient, http, main);
-		streams = new StreamCache(addons, addonClient, io, main);
+		streams = new StreamCache(addons, addonClient, streamIo, main);
 		oldLiveSitesRemoved = OldLiveSites.removeOnce(settings, secrets, gson);
 		instance = this;
 	}
@@ -114,6 +130,20 @@ public class Core {
 	@NonNull
 	public final File torrentCacheDir() {
 		return torrentCacheDir;
+	}
+
+	/** Lets {@code downloads} download torrents too, and clears what downloads no longer listed left. */
+	@NonNull
+	protected final Downloads withTorrents(@NonNull Downloads downloads) {
+		TorrentDownloads torrents = new TorrentDownloads(this,
+				new File(torrentCacheDir.getParentFile(), "torrent-downloads"));
+		downloads.setTorrents(torrents);
+		Set<String> listed = new HashSet<>();
+		for (DownloadItem item : downloads.all()) {
+			listed.add(item.id);
+		}
+		io.execute(() -> torrents.cleanUp(listed));
+		return downloads;
 	}
 
 	@NonNull
@@ -238,6 +268,16 @@ public class Core {
 	@NonNull
 	public final PosterItem markNew(@NonNull PosterItem item) {
 		return Meta.TYPE_SERIES.equals(item.type) && !item.header ? item.withNew(newEpisodes.hasNew(item.id)) : item;
+	}
+
+	@NonNull
+	private static ThreadFactory daemon(@NonNull String name) {
+		AtomicInteger count = new AtomicInteger();
+		return r -> {
+			Thread t = new Thread(r, name + "-" + count.incrementAndGet());
+			t.setDaemon(true);
+			return t;
+		};
 	}
 
 	@NonNull

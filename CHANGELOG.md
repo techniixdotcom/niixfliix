@@ -3,7 +3,22 @@
 What changed in each version. A version's section becomes its release notes on GitHub and in the
 apps' update dialog: `./BUILD.sh` publishes it, and refuses to publish a version without one.
 
+## 1.20.2
+
+## 1.20.1
+
 ## 1.17.3
+
+- Android: the app no longer downloads and installs updates itself, and no longer asks for permission to install apps, so Google Play Protect stops warning about it. It still tells you when there's a new version, and "Download from GitHub" opens the release's page to download it by hand
+- Torrents can be downloaded too, not only direct (debrid) links: from a stream's menu, and in quick and series downloads when there's no direct link. The file comes in in full through the built-in engine, next to whatever plays, keeps what it has while paused, and is copied to the downloads folder when it's all there
+- More like this and Related movies are grids instead of rows that scroll sideways
+- Linux: the genre chips in Discover and the source and genre chips in Live are one line that scrolls sideways (mouse wheel or touchpad), like on Android, instead of wrapping onto several lines
+- Linux: the mouse wheel scrolls Home's rows sideways, a card per notch; at a row's end it scrolls the page again. The crash log wraps its lines instead of scrolling sideways
+- Search puts the title you typed first: an exact match ("Jurassic Park"), then titles starting with it ("Jurassic Park III"), then ones with every word, newest first within each
+- Search no longer hangs when you correct a typo or type slowly: a search for what was typed a moment ago no longer starts once you've typed on, so the newest one goes straight away (and one you go back to is answered from memory), and the results so far stay on screen until the new ones are in
+- Search answers at once, also on a phone with many stream add-ons: looking up streams (which debrid add-ons can take long over) has threads of its own and no longer holds up search, Discover and Home
+- Related movies and the Wikidata part of More like this no longer go missing after a while: the app asked Wikidata ahead of time for too many titles, and Wikidata then refused every query for a while. It now asks ahead for only a few, the light Related movies query goes first, and when Wikidata asks to wait the app waits instead of asking again
+- Search results are a grid with Movies and Series tabs (the tab with the title you typed is picked by itself), and an empty search field is Discover again. Recent searches are gone, and so is their entry in Settings
 
 ## 1.17.2
 

@@ -43,7 +43,7 @@ public class StreamInfoTest {
 	}
 
 	@Test
-	public void onlyReadyHttpsLinksCanBeDownloaded() {
+	public void readyLinksAndTorrentsCanBeDownloaded() {
 		StreamInfo direct = info("https://x/y", "", null);
 		direct.kind = StreamInfo.Kind.DIRECT;
 		assertTrue(direct.isDownloadable());
@@ -52,5 +52,7 @@ public class StreamInfoTest {
 		StreamInfo torrent = info(null, "", null);
 		torrent.kind = StreamInfo.Kind.TORRENT;
 		assertFalse(torrent.isDownloadable());
+		torrent.stream.infoHash = "0123456789012345678901234567890123456789";
+		assertTrue(torrent.isDownloadable());
 	}
 }

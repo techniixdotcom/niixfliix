@@ -1,17 +1,14 @@
 package app.niixfliix.update;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
-import android.provider.Settings;
-import android.view.View;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import app.niixfliix.BuildConfig;
 import app.niixfliix.R;
@@ -57,9 +54,22 @@ public final class UpdatePrompt {
 		new MaterialAlertDialogBuilder(activity)
 				.setTitle(activity.getString(R.string.update_available, release.version))
 				.setMessage(notes.isEmpty() ? activity.getString(R.string.update_no_notes) : notes)
-				.setPositiveButton(R.string.update_install, (d, w) -> install(activity, release))
+				.setPositiveButton(R.string.update_open_github, (d, w) -> openPage(activity, release))
 				.setNegativeButton(R.string.update_later, null)
 				.show();
+	}
+
+	/** The release's page on GitHub, where the APK is downloaded and installed by hand. */
+	private static void openPage(Activity activity, Releases.Release release) {
+		String page = release.pageUrl != null ? release.pageUrl
+				: "https://github.com/" + BuildConfig.GITHUB_REPO + "/releases/latest";
+		Intent view = new Intent(Intent.ACTION_VIEW, Uri.parse(page))
+				.addCategory(Intent.CATEGORY_BROWSABLE);
+		try {
+			activity.startActivity(view);
+		} catch (ActivityNotFoundException e) {
+			Toast.makeText(activity, R.string.error_no_app_for_link, Toast.LENGTH_LONG).show();
+		}
 	}
 
 	@NonNull
@@ -83,95 +93,7 @@ public final class UpdatePrompt {
 		}
 	}
 
-	private static void install(Activity activity, Releases.Release release) {
-		if (BuildConfig.DEBUG) {
-			new MaterialAlertDialogBuilder(activity)
-					.setTitle(R.string.update_failed_title)
-					.setMessage(R.string.update_debug_build)
-					.setPositiveButton(R.string.action_ok, null)
-					.show();
-			return;
-		}
-		if (!activity.getPackageManager().canRequestPackageInstalls()) {
-			new MaterialAlertDialogBuilder(activity)
-					.setTitle(R.string.update_permission_title)
-					.setMessage(R.string.update_permission_message)
-					.setPositiveButton(R.string.update_open_settings, (d, w) -> activity.startActivity(
-							new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-									Uri.parse("package:" + activity.getPackageName()))))
-					.setNegativeButton(R.string.action_cancel, null)
-					.show();
-			return;
-		}
-		LinearProgressIndicator bar = new LinearProgressIndicator(activity);
-		bar.setIndeterminate(true);
-		int padding = activity.getResources().getDimensionPixelSize(R.dimen.screen_padding);
-		bar.setPadding(padding, padding, padding, 0);
-		AlertDialog progress = new MaterialAlertDialogBuilder(activity)
-				.setTitle(R.string.update_downloading)
-				.setView(bar)
-				.setCancelable(false)
-				.show();
-		AppGraph.get().updates().install(release, new UpdateManager.InstallCallback() {
-			@Override
-			public void onProgress(int percent) {
-				if (percent < 0) {
-					return;
-				}
-				if (bar.isIndeterminate()) {
-					bar.setVisibility(View.INVISIBLE);
-					bar.setIndeterminate(false);
-					bar.setVisibility(View.VISIBLE);
-				}
-				bar.setProgressCompat(percent, true);
-			}
-
-			@Override
-			public void onFailed(@NonNull UpdateManager.Failure failure) {
-				dismiss(activity, progress);
-				if (alive(activity)) {
-					new MaterialAlertDialogBuilder(activity)
-							.setTitle(R.string.update_failed_title)
-							.setMessage(message(failure))
-							.setPositiveButton(R.string.action_ok, null)
-							.show();
-				}
-			}
-
-			@Override
-			public void onHandedOver() {
-				dismiss(activity, progress);
-			}
-		});
-	}
-
 	private static boolean alive(Activity activity) {
 		return !activity.isFinishing() && !activity.isDestroyed();
-	}
-
-	private static void dismiss(Activity activity, AlertDialog dialog) {
-		if (dialog.isShowing() && !activity.isDestroyed()) {
-			dialog.dismiss();
-		}
-	}
-
-	private static int message(UpdateManager.Failure failure) {
-		switch (failure) {
-			case TOO_LARGE:
-				return R.string.update_failed_too_large;
-			case CHECKSUM:
-				return R.string.update_failed_checksum;
-			case WRONG_PACKAGE:
-				return R.string.update_failed_wrong_package;
-			case WRONG_SIGNER:
-				return R.string.update_failed_wrong_signer;
-			case NOT_NEWER:
-				return R.string.update_failed_version_code;
-			case INSTALLER:
-				return R.string.update_install_failed;
-			case DOWNLOAD:
-			default:
-				return R.string.update_failed_download;
-		}
 	}
 }

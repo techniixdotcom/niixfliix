@@ -407,10 +407,10 @@ public final class StreamsSheet extends BottomSheetDialogFragment implements Str
 			actions.add(() -> copy(url));
 			labels.add(getString(R.string.streams_open_external));
 			actions.add(() -> openExternal(url));
-			if (!s.isUncachedDebrid()) {
-				labels.add(getString(R.string.streams_download));
-				actions.add(() -> requestDownload(s));
-			}
+		}
+		if (s.isDownloadable()) {
+			labels.add(getString(R.string.streams_download));
+			actions.add(() -> requestDownload(s));
 		}
 		if (labels.isEmpty()) {
 			return;
@@ -459,12 +459,11 @@ public final class StreamsSheet extends BottomSheetDialogFragment implements Str
 	}
 
 	private void startDownload(StreamInfo s) {
-		if (s.stream.url == null) {
+		if (!s.isDownloadable()) {
 			return;
 		}
 		String title = fullTitle();
-		boolean ok = graph.downloads().enqueue(s.stream.url, s.stream.requestHeaders(), title,
-				SeriesDownload.fileNameFor(meta(), videoId(), s, title));
+		boolean ok = graph.downloads().enqueue(s, title, SeriesDownload.fileNameFor(meta(), videoId(), s, title));
 		Toast.makeText(requireContext(), ok ? R.string.download_started : R.string.download_could_not_start,
 				Toast.LENGTH_SHORT).show();
 	}

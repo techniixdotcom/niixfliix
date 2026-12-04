@@ -64,4 +64,12 @@ public class WikidataSimilarTest {
 		assertTrue(query.contains("IN (\"fr\")"));
 		assertFalse(Wikidata.relatedQuery("tt0107290", Collections.emptyList()).contains("?local"));
 	}
+
+	@Test
+	public void waitsAsLongAsWikidataAsks() {
+		assertEquals(120_000, Wikidata.waitMs("120"));
+		assertEquals(60_000, Wikidata.waitMs(null));
+		assertEquals(60_000, Wikidata.waitMs("Wed, 21 Oct 2015 07:28:00 GMT"));
+		assertEquals(600_000, Wikidata.waitMs("86400"));
+	}
 }

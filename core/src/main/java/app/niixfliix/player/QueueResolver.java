@@ -94,7 +94,7 @@ public final class QueueResolver {
 		}
 		String target = videoId;
 		List<StreamInfo> collected = new ArrayList<>();
-		search = StreamSearch.start(graph.addons, graph.addonClient, graph.io, graph.main, item.type, target,
+		search = StreamSearch.start(graph.addons, graph.addonClient, graph.streamIo, graph.main, item.type, target,
 				new StreamSearch.Listener() {
 					@Override
 					public void onResults(@NonNull InstalledAddon addon, @NonNull List<StreamInfo> streams) {

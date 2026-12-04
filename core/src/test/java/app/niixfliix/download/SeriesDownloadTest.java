@@ -87,12 +87,13 @@ public class SeriesDownloadTest {
 	}
 
 	@Test
-	public void onlyLinksThatCanBeSavedArePicked() {
+	public void directLinksComeFirstThenTorrents() {
 		StreamInfo torrent = stream(StreamInfo.Kind.TORRENT, Quality.P1080, null, null);
 		StreamInfo uncached = stream(StreamInfo.Kind.DIRECT, Quality.P1080, false, "https://x/1");
 		StreamInfo cached720 = stream(StreamInfo.Kind.DIRECT, Quality.P720, true, "https://x/2");
 		assertSame(cached720, SeriesDownload.pick(Arrays.asList(torrent, uncached, cached720), Quality.P1080));
-		assertNull(SeriesDownload.pick(Arrays.asList(torrent, uncached), Quality.P1080));
+		assertSame(torrent, SeriesDownload.pick(Arrays.asList(torrent, uncached), Quality.P1080));
+		assertNull(SeriesDownload.pick(Arrays.asList(uncached), Quality.P1080));
 	}
 
 	@Test

@@ -75,7 +75,7 @@ public final class DesktopGraph extends Core {
 	@NonNull
 	public synchronized Downloads downloads() {
 		if (downloads == null) {
-			downloads = new Downloads(new FileStore(Paths.data(), "downloads"), secrets, gson, main,
+			downloads = withTorrents(new Downloads(new FileStore(Paths.data(), "downloads"), secrets, gson, main,
 					new Downloads.Platform() {
 						@Override
 						public void start() {
@@ -89,7 +89,7 @@ public final class DesktopGraph extends Core {
 								Logs.w(TAG, "Could not delete " + file.getName(), null);
 							}
 						}
-					});
+					}));
 		}
 		return downloads;
 	}

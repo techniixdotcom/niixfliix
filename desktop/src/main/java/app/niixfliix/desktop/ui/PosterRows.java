@@ -195,7 +195,7 @@ public final class PosterRows {
 		RowNode(Row row) {
 			this.row = row;
 			list = new PosterRow(posters);
-			list.passWheelTo(scroll);
+			list.wheelScrollsRow(scroll);
 			Box header = Box.column(2, Label.of(row.title, "title-4"));
 			if (row.subtitle != null && !row.subtitle.isEmpty()) {
 				header.add(Label.of(row.subtitle, "caption", "dim-label"));

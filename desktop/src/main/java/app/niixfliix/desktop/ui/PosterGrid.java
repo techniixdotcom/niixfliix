@@ -110,6 +110,10 @@ public final class PosterGrid {
 		list.rebindAll();
 	}
 
+	public void scrollToTop() {
+		scroll.vadjustment().value(0);
+	}
+
 	public void setOnEnd(@Nullable Runnable action) {
 		onEnd = action;
 		postEndCheck();

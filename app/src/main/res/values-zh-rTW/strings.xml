@@ -43,7 +43,6 @@
 	<string name="discover_no_catalogs">還沒有可瀏覽的內容。電影和影集可用時會顯示在這裡。</string>
 
 	<string name="search_hint">搜尋電影和影集</string>
-	<string name="search_recent">最近的搜尋</string>
 	<string name="search_searching">搜尋中…</string>
 	<string name="search_no_results">沒有結果。</string>
 	<string name="search_no_sources">目前無法使用搜尋。</string>
@@ -175,7 +174,6 @@
 	<string name="magnet_source">磁力</string>
 
 	<string name="channel_downloads">下載</string>
-	<string name="channel_updates">更新</string>
 	<string name="download_preparing">正在準備下載…</string>
 	<string name="download_running">下載中</string>
 	<string name="download_started">已開始下載</string>
@@ -239,7 +237,6 @@
 	<string name="settings_language_system">系統預設</string>
 	<string name="settings_clear_history">清除觀看紀錄</string>
 	<string name="settings_clear_history_confirm">要清除觀看紀錄和已觀看標示嗎？</string>
-	<string name="settings_clear_searches">清除最近的搜尋</string>
 	<string name="settings_cleared">已清除</string>
 	<string name="settings_check_updates">檢查更新</string>
 	<string name="settings_check_on_start">啟動應用程式時檢查</string>
@@ -256,16 +253,11 @@
 	<string name="update_install">下載並安裝</string>
 	<string name="update_later">稍後</string>
 	<string name="update_downloading">正在下載更新…</string>
-	<string name="update_permission_title">允許更新</string>
-	<string name="update_permission_message">若要安裝更新，請在系統設定中允許本應用程式安裝應用程式。</string>
-	<string name="update_open_settings">開啟設定</string>
 	<string name="update_failed_title">未安裝更新</string>
 	<string name="update_failed_download">下載失敗。請稍後再試。</string>
 	<string name="update_failed_too_large">更新檔案超過允許的大小。</string>
 	<string name="update_failed_checksum">下載的檔案與總和檢查碼不符，已遭捨棄。</string>
-	<string name="update_install_failed">安裝程式無法安裝此更新。</string>
 	<string name="update_ready_title">更新已可安裝</string>
-	<string name="update_ready_text">輕觸以完成安裝。</string>
 
 	<string-array name="subtitle_colors">
 		<item>白色</item>
@@ -299,15 +291,6 @@
 	<string name="update_no_apk">版本 %1$s 沒有附加 APK。請把 dist 資料夾中的 .apk 附加到 GitHub 發布中。</string>
 	<string name="update_no_checksum">版本 %1$s 沒有附加 .apk.sha256 檔案，因此無法驗證下載。請把 dist 資料夾中的兩個檔案都附加到 GitHub 發布中。</string>
 	<string name="update_rate_limited">GitHub 目前限制了來自此網路的檢查。請一小時後再試。</string>
-	<string name="update_debug_build">這是偵錯版本。更新會安裝正式版本，Android 會把它視為另一個應用程式。請從 GitHub 安裝一次 APK，之後它就能自行更新。</string>
-	<string name="update_failed_wrong_package">下載的是另一個應用程式，已將其捨棄。</string>
-	<string name="update_failed_wrong_signer">這個更新使用的簽署金鑰與此應用程式不同，因此 Android 不會覆蓋安裝。請使用同一把金鑰建置發布版本（BUILD.sh 將其儲存在 ~/.keys/niixfliix 中）。如需在不重新安裝的情況下更換金鑰，請使用 BUILD.sh --use-shared-key。</string>
-	<string name="update_failed_version_code">這個更新的版本代碼不高於此應用程式，因此 Android 不會安裝。建置發布版本時請提高 gradle.properties 中的 versionCode。</string>
-	<string name="update_install_cancelled">已取消更新。</string>
-	<string name="update_install_conflict">Android 拒絕了更新：它使用了不同的簽署金鑰，或並不比已安裝的應用程式新。</string>
-	<string name="update_install_storage">儲存空間不足，無法安裝更新。</string>
-	<string name="update_install_blocked">更新遭到系統或裝置政策封鎖。</string>
-	<string name="update_install_incompatible">此更新與這部裝置不相容。</string>
 
 	<string name="nav_live">直播</string>
 	<string name="live_row_nothing">現在沒有可播放的內容。</string>
@@ -319,11 +302,11 @@
 	<string name="settings_downloads_not_writable">無法在這個資料夾儲存檔案。請選擇其他資料夾。</string>
 	<string name="settings_downloads_no_picker">這部裝置沒有資料夾選擇器。</string>
 	<string name="details_download_episodes">下載劇集</string>
-	<string name="download_episodes_message">每一集都會從可下載的串流（直接連結，例如來自 debrid 服務的連結）中，使用自動播放會選擇的那一個（種子只能播放）。檔案名稱會像「%1$s」。</string>
+	<string name="download_episodes_message">每一集都會使用自動播放會選擇的串流：有直接連結（例如來自 debrid 服務）就用直接連結，否則用種子。檔案名稱會像「%1$s」。</string>
 	<string name="download_episodes_season">%1$s（%2$s）</string>
 	<string name="download_episodes_all">整部影集（%1$s）</string>
 	<string name="download_episodes_none_out">這些劇集都還沒有播出。</string>
-	<string name="download_episodes_nothing">沒有可下載的劇集：都沒有直接連結。下載需要直接連結，例如來自 debrid 服務；種子只能播放。</string>
+	<string name="download_episodes_nothing">沒有可以下載的集數：沒有找到任何串流。</string>
 	<plurals name="episode_count">
 		<item quantity="other">%d 集</item>
 	</plurals>
@@ -354,10 +337,11 @@
 	<string name="download_allow_storage">請允許儲存空間存取權，然後再試一次。</string>
 	<string name="download_looking">正在尋找可下載的串流…</string>
 	<string name="download_already_there">已在下載清單中。</string>
-	<string name="download_title_nothing">無法下載：沒有含直接連結的串流。下載需要直接連結，例如來自 debrid 服務；種子只能播放。</string>
+	<string name="download_title_nothing">無法下載：沒有找到串流。</string>
 	<string name="details_mark_season_watched">將本季標示為已觀看</string>
 	<string name="details_mark_season_unwatched">將本季標示為未觀看</string>
 	<string name="details_series_marked_watched">已將整部劇集標示為已觀看</string>
 	<string name="details_series_marked_unwatched">已將整部劇集標示為未觀看</string>
 	<string name="details_related">相關電影</string>
+	<string name="update_open_github">從 GitHub 下載</string>
 </resources>

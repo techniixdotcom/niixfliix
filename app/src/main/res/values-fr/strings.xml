@@ -45,7 +45,6 @@
 	<string name="discover_no_catalogs">Rien à parcourir pour l’instant. Les films et séries apparaîtront ici dès qu’ils seront disponibles.</string>
 
 	<string name="search_hint">Rechercher des films et des séries</string>
-	<string name="search_recent">Recherches récentes</string>
 	<string name="search_searching">Recherche…</string>
 	<string name="search_no_results">Aucun résultat.</string>
 	<string name="search_no_sources">La recherche n’est pas disponible pour le moment.</string>
@@ -181,7 +180,6 @@
 	<string name="magnet_source">Lien magnet</string>
 
 	<string name="channel_downloads">Téléchargements</string>
-	<string name="channel_updates">Mises à jour</string>
 	<string name="download_preparing">Préparation du téléchargement…</string>
 	<string name="download_running">Téléchargement en cours</string>
 	<string name="download_started">Téléchargement lancé</string>
@@ -245,7 +243,6 @@
 	<string name="settings_language_system">Langue du système</string>
 	<string name="settings_clear_history">Effacer l\'historique de visionnage</string>
 	<string name="settings_clear_history_confirm">Effacer votre historique de visionnage et les marques « vu » ?</string>
-	<string name="settings_clear_searches">Effacer les recherches récentes</string>
 	<string name="settings_cleared">Effacé</string>
 	<string name="settings_check_updates">Rechercher des mises à jour</string>
 	<string name="settings_check_on_start">Vérifier au démarrage de l\'application</string>
@@ -262,16 +259,11 @@
 	<string name="update_install">Télécharger et installer</string>
 	<string name="update_later">Plus tard</string>
 	<string name="update_downloading">Téléchargement de la mise à jour…</string>
-	<string name="update_permission_title">Autoriser les mises à jour</string>
-	<string name="update_permission_message">Pour installer les mises à jour, autorisez cette application à installer des applications dans les paramètres du système.</string>
-	<string name="update_open_settings">Ouvrir les paramètres</string>
 	<string name="update_failed_title">Mise à jour non installée</string>
 	<string name="update_failed_download">Le téléchargement a échoué. Réessayez plus tard.</string>
 	<string name="update_failed_too_large">Le fichier de mise à jour dépasse la taille autorisée.</string>
 	<string name="update_failed_checksum">Le fichier téléchargé ne correspondait pas à sa somme de contrôle, il a donc été supprimé.</string>
-	<string name="update_install_failed">Le programme d\'installation n\'a pas pu installer la mise à jour.</string>
 	<string name="update_ready_title">Mise à jour prête à installer</string>
-	<string name="update_ready_text">Touchez pour terminer l\'installation.</string>
 
 	<string-array name="subtitle_colors">
 		<item>Blanc</item>
@@ -305,15 +297,6 @@
 	<string name="update_no_apk">La version %1$s n\'a aucun APK joint. Joignez le .apk du dossier dist à la version GitHub.</string>
 	<string name="update_no_checksum">La version %1$s n\'a pas de fichier .apk.sha256 joint, le téléchargement ne peut donc pas être vérifié. Joignez les deux fichiers du dossier dist à la version GitHub.</string>
 	<string name="update_rate_limited">GitHub limite en ce moment les vérifications depuis ce réseau. Réessayez dans une heure.</string>
-	<string name="update_debug_build">Ceci est une version de débogage. Les mises à jour installent la version normale, qu\'Android considère comme une autre appli. Installez une fois l\'APK de GitHub ; elle se met ensuite à jour toute seule.</string>
-	<string name="update_failed_wrong_package">Le téléchargement est une autre appli, il a donc été supprimé.</string>
-	<string name="update_failed_wrong_signer">La mise à jour est signée avec une autre clé que cette appli, Android ne l\'installera donc pas par-dessus. Compilez les versions avec la même clé (BUILD.sh la garde dans ~/.keys/niixfliix). Pour changer de clé sans réinstaller, utilisez BUILD.sh --use-shared-key.</string>
-	<string name="update_failed_version_code">Le code de version de la mise à jour n\'est pas supérieur à celui de cette appli, Android ne l\'installera donc pas. Augmentez versionCode dans gradle.properties en compilant une version.</string>
-	<string name="update_install_cancelled">Mise à jour annulée.</string>
-	<string name="update_install_conflict">Android a refusé la mise à jour : elle est signée avec une autre clé ou n\'est pas plus récente que l\'appli installée.</string>
-	<string name="update_install_storage">Pas assez d\'espace libre pour installer la mise à jour.</string>
-	<string name="update_install_blocked">La mise à jour a été bloquée par le système ou une règle de l\'appareil.</string>
-	<string name="update_install_incompatible">La mise à jour n\'est pas compatible avec cet appareil.</string>
 
 	<string name="nav_live">Direct</string>
 	<string name="live_row_nothing">Rien de lisible pour le moment.</string>
@@ -325,11 +308,11 @@
 	<string name="settings_downloads_not_writable">Impossible d’enregistrer des fichiers dans ce dossier. Choisissez-en un autre.</string>
 	<string name="settings_downloads_no_picker">Cet appareil n’a pas de sélecteur de dossier.</string>
 	<string name="details_download_episodes">Télécharger les épisodes</string>
-	<string name="download_episodes_message">Chaque épisode reçoit le flux que la lecture automatique choisirait parmi ceux qui peuvent être téléchargés : des liens directs, comme ceux d’un service debrid (les torrents peuvent seulement être lus). Les fichiers sont nommés comme « %1$s ».</string>
+	<string name="download_episodes_message">Chaque épisode reçoit le flux que la lecture automatique choisirait : un lien direct, comme celui d’un service debrid, s’il y en a un, sinon un torrent. Les fichiers sont nommés comme « %1$s ».</string>
 	<string name="download_episodes_season">%1$s (%2$s)</string>
 	<string name="download_episodes_all">Toute la série (%1$s)</string>
 	<string name="download_episodes_none_out">Aucun de ces épisodes n’est encore sorti.</string>
-	<string name="download_episodes_nothing">Aucun épisode n’a pu être téléchargé : aucun n’a de lien direct. Les téléchargements en ont besoin, par exemple d’un service debrid ; les torrents peuvent seulement être lus.</string>
+	<string name="download_episodes_nothing">Aucun épisode n’a pu être téléchargé : aucun flux n’a été trouvé pour eux.</string>
 	<plurals name="episode_count">
 		<item quantity="one">%d épisode</item>
 		<item quantity="many">%d épisodes</item>
@@ -370,10 +353,11 @@
 	<string name="download_allow_storage">Autorisez l’accès au stockage, puis réessayez.</string>
 	<string name="download_looking">Recherche d’un flux à télécharger…</string>
 	<string name="download_already_there">C’est déjà dans vos téléchargements.</string>
-	<string name="download_title_nothing">Impossible de télécharger : aucun flux n’a de lien direct. Les téléchargements en ont besoin, par exemple d’un service debrid ; les torrents peuvent seulement être lus.</string>
+	<string name="download_title_nothing">Impossible de télécharger : aucun flux n’a été trouvé.</string>
 	<string name="details_mark_season_watched">Marquer la saison comme vue</string>
 	<string name="details_mark_season_unwatched">Marquer la saison comme non vue</string>
 	<string name="details_series_marked_watched">Toute la série est marquée comme vue</string>
 	<string name="details_series_marked_unwatched">Toute la série est marquée comme non vue</string>
 	<string name="details_related">Films liés</string>
+	<string name="update_open_github">Télécharger sur GitHub</string>
 </resources>

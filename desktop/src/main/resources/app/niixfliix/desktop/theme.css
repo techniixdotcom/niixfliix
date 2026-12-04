@@ -170,6 +170,7 @@ button.chip:checked {
 button.chip:checked:hover { background-color: #ff4d94; }
 .genre-chips { margin-top: 2px; }
 .genre-chips > flowboxchild { padding: 0; }
+.poster-flow > flowboxchild { padding: 0; }
 .chip-static {
 	border-radius: 999px;
 	padding: 3px 10px;

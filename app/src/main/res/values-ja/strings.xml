@@ -43,7 +43,6 @@
 	<string name="discover_no_catalogs">まだ見られるものがありません。映画やシリーズは利用できるようになるとここに表示されます。</string>
 
 	<string name="search_hint">映画やシリーズを検索</string>
-	<string name="search_recent">最近の検索</string>
 	<string name="search_searching">検索しています…</string>
 	<string name="search_no_results">結果がありません。</string>
 	<string name="search_no_sources">今は検索を利用できません。</string>
@@ -175,7 +174,6 @@
 	<string name="magnet_source">マグネット</string>
 
 	<string name="channel_downloads">ダウンロード</string>
-	<string name="channel_updates">アップデート</string>
 	<string name="download_preparing">ダウンロードを準備しています…</string>
 	<string name="download_running">ダウンロード中</string>
 	<string name="download_started">ダウンロードを開始しました</string>
@@ -239,7 +237,6 @@
 	<string name="settings_language_system">システムのデフォルト</string>
 	<string name="settings_clear_history">視聴履歴を消去</string>
 	<string name="settings_clear_history_confirm">視聴履歴と視聴済みの印を消去しますか？</string>
-	<string name="settings_clear_searches">最近の検索を消去</string>
 	<string name="settings_cleared">消去しました</string>
 	<string name="settings_check_updates">アップデートを確認</string>
 	<string name="settings_check_on_start">アプリ起動時に確認</string>
@@ -256,16 +253,11 @@
 	<string name="update_install">ダウンロードしてインストール</string>
 	<string name="update_later">後で</string>
 	<string name="update_downloading">アップデートをダウンロードしています…</string>
-	<string name="update_permission_title">アップデートを許可</string>
-	<string name="update_permission_message">アップデートをインストールするには、システム設定でこのアプリにアプリのインストールを許可してください。</string>
-	<string name="update_open_settings">設定を開く</string>
 	<string name="update_failed_title">アップデートはインストールされませんでした</string>
 	<string name="update_failed_download">ダウンロードに失敗しました。後でもう一度お試しください。</string>
 	<string name="update_failed_too_large">アップデートファイルが許容サイズを超えています。</string>
 	<string name="update_failed_checksum">ダウンロードしたファイルがチェックサムと一致しなかったため、破棄しました。</string>
-	<string name="update_install_failed">インストーラーがアップデートをインストールできませんでした。</string>
 	<string name="update_ready_title">アップデートをインストールできます</string>
-	<string name="update_ready_text">タップしてインストールを完了します。</string>
 
 	<string-array name="subtitle_colors">
 		<item>白</item>
@@ -299,15 +291,6 @@
 	<string name="update_no_apk">リリース %1$s に APK が添付されていません。dist フォルダの .apk を GitHub のリリースに添付してください。</string>
 	<string name="update_no_checksum">リリース %1$s に .apk.sha256 ファイルが添付されていないため、ダウンロードを確認できません。dist フォルダの 2 つのファイルを GitHub のリリースに添付してください。</string>
 	<string name="update_rate_limited">現在このネットワークからの確認は GitHub によって制限されています。1 時間後にもう一度お試しください。</string>
-	<string name="update_debug_build">これはデバッグ版です。アップデートでは通常版がインストールされ、Android では別のアプリとして扱われます。GitHub の APK を一度インストールすれば、以降は自動で更新できます。</string>
-	<string name="update_failed_wrong_package">ダウンロードしたものは別のアプリだったため、破棄しました。</string>
-	<string name="update_failed_wrong_signer">アップデートはこのアプリと別の鍵で署名されているため、Android は上書きインストールしません。リリースは同じ鍵でビルドしてください（BUILD.sh は ~/.keys/niixfliix に保存します）。再インストールせずに鍵を変えるには、BUILD.sh --use-shared-key を使ってください。</string>
-	<string name="update_failed_version_code">アップデートのバージョンコードがこのアプリより大きくないため、Android はインストールしません。リリースをビルドするときに gradle.properties の versionCode を上げてください。</string>
-	<string name="update_install_cancelled">アップデートをキャンセルしました。</string>
-	<string name="update_install_conflict">Android がアップデートを拒否しました。別の鍵で署名されているか、インストール済みのアプリより新しくありません。</string>
-	<string name="update_install_storage">アップデートをインストールするための空き容量が足りません。</string>
-	<string name="update_install_blocked">アップデートはシステムまたはデバイスのポリシーによってブロックされました。</string>
-	<string name="update_install_incompatible">このアップデートはこのデバイスに対応していません。</string>
 
 	<string name="nav_live">ライブ</string>
 	<string name="live_row_nothing">今再生できるものはありません。</string>
@@ -319,11 +302,11 @@
 	<string name="settings_downloads_not_writable">このフォルダーにはファイルを保存できません。別のフォルダーを選んでください。</string>
 	<string name="settings_downloads_no_picker">このデバイスにはフォルダーを選ぶ機能がありません。</string>
 	<string name="details_download_episodes">エピソードをダウンロード</string>
-	<string name="download_episodes_message">各エピソードには、ダウンロードできるストリーム（debrid サービスなどの直接リンク）の中から自動再生が選ぶものが使われます（トレントは再生のみ）。ファイル名は「%1$s」のようになります。</string>
+	<string name="download_episodes_message">各エピソードには自動再生が選ぶストリームが使われます。debrid サービスなどの直接リンクがあればそれを、なければトレントを使います。ファイル名は「%1$s」のようになります。</string>
 	<string name="download_episodes_season">%1$s（%2$s）</string>
 	<string name="download_episodes_all">シリーズ全体（%1$s）</string>
 	<string name="download_episodes_none_out">これらのエピソードはまだ公開されていません。</string>
-	<string name="download_episodes_nothing">ダウンロードできたエピソードはありません。直接リンクのあるものがありませんでした。ダウンロードには debrid サービスなどの直接リンクが必要です（トレントは再生のみ）。</string>
+	<string name="download_episodes_nothing">ダウンロードできるエピソードがありませんでした。どのエピソードにもストリームが見つかりませんでした。</string>
 	<plurals name="episode_count">
 		<item quantity="other">%d 話</item>
 	</plurals>
@@ -354,10 +337,11 @@
 	<string name="download_allow_storage">ストレージへのアクセスを許可してから、もう一度お試しください。</string>
 	<string name="download_looking">ダウンロード用ストリームを探しています…</string>
 	<string name="download_already_there">すでにダウンロードにあります。</string>
-	<string name="download_title_nothing">ダウンロードできませんでした。直接リンクのあるストリームがありません。ダウンロードには debrid サービスなどの直接リンクが必要です（トレントは再生のみ）。</string>
+	<string name="download_title_nothing">ダウンロードできませんでした。ストリームが見つかりませんでした。</string>
 	<string name="details_mark_season_watched">シーズンを視聴済みにする</string>
 	<string name="details_mark_season_unwatched">シーズンを未視聴にする</string>
 	<string name="details_series_marked_watched">シリーズ全体を視聴済みにしました</string>
 	<string name="details_series_marked_unwatched">シリーズ全体を未視聴にしました</string>
 	<string name="details_related">関連する映画</string>
+	<string name="update_open_github">GitHub からダウンロード</string>
 </resources>

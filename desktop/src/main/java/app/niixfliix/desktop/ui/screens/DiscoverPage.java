@@ -19,13 +19,13 @@ import app.niixfliix.addon.model.Meta;
 import app.niixfliix.desktop.DesktopGraph;
 import app.niixfliix.desktop.gtk.Box;
 import app.niixfliix.desktop.gtk.Button;
-import app.niixfliix.desktop.gtk.Flow;
 import app.niixfliix.desktop.gtk.Label;
 import app.niixfliix.desktop.gtk.Layers;
 import app.niixfliix.desktop.gtk.Progress;
 import app.niixfliix.desktop.gtk.Widget;
 import app.niixfliix.desktop.i18n.I18n;
 import app.niixfliix.desktop.ui.Fmt;
+import app.niixfliix.desktop.ui.ChipRow;
 import app.niixfliix.desktop.ui.MainWindow;
 import app.niixfliix.desktop.ui.Page;
 import app.niixfliix.desktop.ui.PosterCard;
@@ -41,7 +41,7 @@ public final class DiscoverPage implements Page, PosterCard.Listener, AddonRepos
 	private final DesktopGraph graph = DesktopGraph.get();
 	private final Box root = Box.column(0);
 	private final Box typeChips = Box.row(8);
-	private final Flow genreChips = Flow.create(8);
+	private final ChipRow genreChips = new ChipRow();
 	private final List<Button> genreButtons = new ArrayList<>();
 	private final PosterGrid grid = new PosterGrid(this);
 	private final Label empty = Label.wrapping(null, "empty-text");
@@ -63,9 +63,7 @@ public final class DiscoverPage implements Page, PosterCard.Listener, AddonRepos
 
 	public DiscoverPage() {
 		typeChips.halign(Widget.ALIGN_START);
-		genreChips.halign(Widget.ALIGN_FILL);
-		genreChips.addClass("genre-chips");
-		Box top = Box.column(14, Label.of(I18n.t("nav_discover"), "title-1"), search.field(), typeChips, genreChips);
+		Box top = Box.column(14, Label.of(I18n.t("nav_discover"), "title-1"), search.field(), typeChips, genreChips.widget());
 		top.margins(20, 24, 8, 24);
 		empty.center();
 		empty.halign(Widget.ALIGN_CENTER).valign(Widget.ALIGN_CENTER).margin(32);
